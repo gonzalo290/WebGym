@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Configuración básica de idioma, caracteres y adaptación a móviles. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitness Sport</title>
+
+  <!-- Fuentes tipográficas usadas en los títulos y textos. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* Colores reutilizables en toda la página. */
+  :root {
+    --negro: #000000;
+    --carbon: #161616;
+    --amarillo: #ffd60a;
+    --amarillo-claro: #ffe666;
+    --hueso: #f5f5f0;
+    --gris: #a3a3a3;
+  }
+
+  /* Evita que el padding y los bordes alteren los tamaños definidos. */
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Estilo general, fondo y distribución vertical de la página. */
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Barlow", Arial, sans-serif;
+    font-size: 18px;
+    color: var(--hueso);
+    background:
+      radial-gradient(900px 520px at 88% -4%, rgba(255, 214, 10, 0.20), transparent 62%),
+      radial-gradient(700px 520px at -8% 55%, rgba(255, 214, 10, 0.09), transparent 62%),
+      repeating-linear-gradient(135deg, rgba(255, 214, 10, 0.045) 0 2px, transparent 2px 26px),
+      var(--negro);
+  }
+
+  /* Indicador visible para teclado al enfocar enlaces y botones. */
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--hueso);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Cabecera y acceso a la cuenta ---------- */
+  header {
+    position: relative;
+    padding: 56px 20px 34px;
+    text-align: center;
+  }
+
+  .cuenta-controles {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .cuenta-controles button {
+    padding: 9px 14px;
+    border: 1px solid var(--amarillo);
+    background: transparent;
+    color: var(--hueso);
+    font: 600 16px "Barlow", Arial, sans-serif;
+    cursor: pointer;
+  }
+
+  .cuenta-controles button:last-child {
+    background: var(--amarillo);
+    color: var(--negro);
+  }
+
+  .cuenta-controles button:hover {
+    background: var(--amarillo-claro);
+    color: var(--negro);
+  }
+
+  /* Título principal y su efecto de contorno desplazado. */
+  header h1 {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    margin: 0;
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-weight: 400;
+    font-size: clamp(56px, 14vw, 150px);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    color: var(--amarillo);
+  }
+
+  header h1::before {
+    content: attr(data-texto);
+    position: absolute;
+    z-index: -1;
+    left: clamp(5px, 0.9vw, 12px);
+    top: clamp(5px, 0.9vw, 12px);
+    color: transparent;
+    -webkit-text-stroke: 2px var(--amarillo);
+    opacity: 0.55;
+  }
+
+  /* Estilo opcional para un texto introductorio dentro de la cabecera. */
+  header p {
+    max-width: 34ch;
+    margin: 26px auto 0;
+    font-size: clamp(18px, 2.4vw, 22px);
+    color: var(--gris);
+  }
+
+  /* ---------- Navegación principal ---------- */
+  .ventanas {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 clamp(14px, 4vw, 56px);
+    padding: 0 12px;
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #262626;
+    border-bottom: 3px solid var(--amarillo);
+  }
+
+  /* Permite que el contenido principal ocupe el espacio libre de la página. */
+  main {
+    flex: 1;
+  }
+
+  .ventanas a {
+    position: relative;
+    padding: 16px 4px;
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--hueso);
+    transition: color 0.2s ease;
+  }
+
+  .ventanas a::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 9px;
+    height: 3px;
+    background: var(--amarillo);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+
+  .ventanas a:hover,
+  .ventanas a:focus-visible,
+  .ventanas a[aria-current="page"] {
+    color: var(--amarillo);
+  }
+
+  .ventanas a:hover::after,
+  .ventanas a:focus-visible::after,
+  .ventanas a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  /* ---------- Galería y carrusel de imágenes ---------- */
+  .galeria {
+    flex: 1;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 44px clamp(16px, 4vw, 60px) 56px;
+  }
+
+  .galeria h2 {
+    margin: 0 0 6px;
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-weight: 400;
+    font-size: clamp(34px, 5.5vw, 60px);
+    line-height: 1.05;
+    color: var(--hueso);
+  }
+
+  .galeria .subtitulo {
+    margin: 0 0 34px;
+    color: var(--gris);
+  }
+
+  .carrusel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0 14px 14px 0;
+    background: var(--negro);
+    box-shadow: 14px 14px 0 var(--amarillo);
+  }
+
+  .carrusel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 45%);
+  }
+
+  .foto-carrusel {
+    display: block;
+    width: 100%;
+    height: clamp(380px, 66vh, 720px);
+    object-fit: cover;
+    filter: contrast(1.06) saturate(0.9);
+  }
+
+  .carrusel button {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border: 3px solid var(--negro);
+    border-radius: 50%;
+    background: var(--amarillo);
+    color: var(--negro);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s, scale 0.2s;
+  }
+
+  .carrusel button:hover {
+    background: var(--amarillo-claro);
+    scale: 1.1;
+  }
+
+  /* Coloca las flechas en los extremos de la imagen. */
+  #foto-anterior { left: 20px; }
+  #foto-siguiente { right: 20px; }
+
+  /* Indica qué foto se está mostrando y también la anuncia a lectores de pantalla. */
+  .carrusel-indicador {
+    position: absolute;
+    z-index: 2;
+    right: 20px;
+    bottom: 14px;
+    margin: 0;
+    color: var(--hueso);
+    font-size: 15px;
+    text-shadow: 0 1px 4px var(--negro);
+  }
+
+  /* ---------- Reseñas de clientes ---------- */
+  .reseñas {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    max-width: 2000px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 60px) 40px;
+  }
+
+  .reseñas > article {
+    flex: 1;
+    min-width: 0;
+    padding: 20px;
+    background: var(--carbon);
+    box-shadow: 8px 8px 0 var(--amarillo);
+  }
+
+  /* ---------- Secciones nuevas de disciplinas y ventajas ---------- */
+  .seccion-extra {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px clamp(16px, 4vw, 60px) 56px;
+  }
+
+  .seccion-extra h2 {
+    margin: 0 0 10px;
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .seccion-intro {
+    max-width: 62ch;
+    margin: 0 0 28px;
+    color: var(--gris);
+  }
+
+  .disciplinas-grid,
+  .ventajas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .disciplina {
+    overflow: hidden;
+    background: var(--carbon);
+    box-shadow: 8px 8px 0 var(--amarillo);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .disciplina:hover {
+    transform: translateY(-7px);
+    box-shadow: 12px 14px 0 var(--amarillo);
+  }
+
+  .disciplina img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    transition: transform 0.45s ease, filter 0.45s ease;
+  }
+
+  .disciplina:hover img {
+    transform: scale(1.05);
+    filter: contrast(1.1);
+  }
+
+  .disciplina-contenido {
+    padding: 20px;
+  }
+
+  .disciplina h3,
+  .ventaja h3 {
+    margin: 0 0 8px;
+    color: var(--amarillo);
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: 26px;
+  }
+
+  .disciplina p,
+  .ventaja p {
+    margin: 0;
+    color: var(--gris);
+  }
+
+  .ventaja {
+    padding: 22px;
+    border: 1px solid #333;
+    background: rgba(22, 22, 22, 0.8);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .ventaja:hover {
+    transform: translateY(-4px);
+    border-color: var(--amarillo);
+  }
+
+  .ventaja-numero {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: var(--amarillo);
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-size: 36px;
+    line-height: 1;
+  }
+
+  /* ---------- Llamada a la acción ---------- */
+  .llamada-accion {
+    position: relative;
+    overflow: hidden;
+    width: calc(100% - clamp(32px, 8vw, 120px));
+    max-width: 1160px;
+    margin: 0 auto 64px;
+    padding: clamp(28px, 6vw, 64px);
+    background:
+      linear-gradient(110deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.55)),
+      url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80") center 48% / cover;
+    box-shadow: 12px 12px 0 var(--amarillo);
+  }
+
+  .llamada-accion h2 {
+    max-width: 15ch;
+    margin: 0 0 12px;
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-size: clamp(34px, 6vw, 64px);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .llamada-accion p {
+    max-width: 54ch;
+    margin: 0 0 24px;
+    color: var(--hueso);
+  }
+
+  .boton-accion {
+    display: inline-block;
+    padding: 13px 20px;
+    background: var(--amarillo);
+    color: var(--negro);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .boton-accion:hover {
+    transform: translateY(-3px);
+    background: var(--amarillo-claro);
+  }
+
+  /* Animación de aparición activada al entrar las secciones en pantalla. */
+  .revelar {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .animaciones-scroll .revelar {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+
+  .animaciones-scroll .revelar.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .animaciones-scroll .revelar.visible .disciplina,
+  .animaciones-scroll .revelar.visible .ventaja {
+    animation: aparecer-tarjeta 0.55s both;
+  }
+
+  .disciplinas-grid > :nth-child(2),
+  .ventajas-grid > :nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  .disciplinas-grid > :nth-child(3),
+  .ventajas-grid > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  @keyframes aparecer-tarjeta {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Pie de página ---------- */
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 36px;
+    padding: 24px 20px;
+    background: var(--amarillo);
+    color: var(--negro);
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.03em;
+  }
+
+  footer p {
+    margin: 0;
+  }
+
+  /* ---------- Ventana emergente de acceso y registro ---------- */
+  dialog {
+    width: min(420px, calc(100% - 32px));
+    padding: 28px;
+    border: 1px solid var(--amarillo);
+    background: var(--carbon);
+    color: var(--hueso);
+    box-shadow: 8px 8px 0 var(--amarillo);
+  }
+
+  dialog[open] {
+    animation: aparecer-dialogo 0.22s ease-out both;
+  }
+
+  @keyframes aparecer-dialogo {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.78);
+  }
+
+  .cuenta-dialogo-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .cuenta-dialogo-cabecera h2 {
+    margin: 0;
+    color: var(--amarillo);
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  }
+
+  .cuenta-cerrar {
+    border: 0;
+    background: transparent;
+    color: var(--hueso);
+    font-size: 28px;
+    cursor: pointer;
+  }
+
+  .cuenta-formulario {
+    display: grid;
+    gap: 14px;
+  }
+
+  .cuenta-formulario label {
+    display: grid;
+    gap: 6px;
+    font-size: 16px;
+  }
+
+  .cuenta-formulario [hidden] {
+    display: none;
+  }
+
+  .cuenta-formulario input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid var(--gris);
+    background: var(--negro);
+    color: var(--hueso);
+    font: inherit;
+  }
+
+  .cuenta-formulario [type="submit"] {
+    margin-top: 4px;
+    border: 0;
+    background: var(--amarillo);
+    color: var(--negro);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .cuenta-aviso {
+    margin: 18px 0 0;
+    color: var(--gris);
+    font-size: 14px;
+  }
+
+  /* ---------- Ajustes para pantallas pequeñas ---------- */
+  @media (max-width: 600px) {
+    header {
+      padding: 40px 16px 26px;
+    }
+
+    .cuenta-controles {
+      position: static;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .ventanas a {
+      font-size: 21px;
+      padding: 13px 3px;
+    }
+
+    .galeria {
+      padding: 32px 14px 44px;
+    }
+
+    .carrusel {
+      margin: 0 8px 8px 0;
+      box-shadow: 8px 8px 0 var(--amarillo);
+    }
+
+    .foto-carrusel {
+      height: 55vh;
+      min-height: 300px;
+    }
+
+    .carrusel button {
+      width: 46px;
+      height: 46px;
+      font-size: 24px;
+    }
+
+    #foto-anterior {
+      left: 10px;
+    }
+    #foto-siguiente {
+      right: 10px;
+    }
+
+    .seccion-extra {
+      padding: 16px 14px 40px;
+    }
+
+    .disciplinas-grid,
+    .ventajas-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .disciplina img {
+      height: 210px;
+    }
+
+    .reseñas {
+      gap: 18px;
+      overflow-x: auto;
+      padding: 0 14px 24px;
+      scroll-snap-type: x mandatory;
+    }
+
+    .reseñas > article {
+      flex: 0 0 min(78vw, 280px);
+      scroll-snap-align: start;
+    }
+
+    .llamada-accion {
+      width: calc(100% - 28px);
+      margin-bottom: 48px;
+      box-shadow: 8px 8px 0 var(--amarillo);
+    }
+  }
+
+  /* Reduce las animaciones para quien haya indicado preferencia de movimiento reducido. */
+  /* Desactiva transiciones si el visitante prefiere menos movimiento. */
+  @media (prefers-reduced-motion: reduce) {
+    .ventanas a,
+    .ventanas a::after,
+    .carrusel button,
+    .disciplina,
+    .disciplina img,
+    .ventaja,
+    .boton-accion,
+    .animaciones-scroll .revelar {
+      transition: none;
+    }
+
+    .animaciones-scroll .revelar {
+      opacity: 1;
+      transform: none;
+    }
+
+    .animaciones-scroll .revelar.visible .disciplina,
+    .animaciones-scroll .revelar.visible .ventaja,
+    dialog[open] {
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cabecera del sitio con el nombre y los accesos para usuarios. -->
+<header>
+  <div class="cuenta-controles" aria-label="Acceso a la cuenta">
+    <button type="button" data-cuenta-vista="registro">Crear cuenta</button>
+    <button type="button" data-cuenta-vista="inicio">Iniciar sesión</button>
+  </div>
+  <h1 data-texto="Fitness Sport">Fitness Sport</h1>
+</header>
+
+<!-- Ventana compartida por los formularios de registro e inicio de sesión. -->
+<dialog id="cuenta-dialogo" aria-labelledby="cuenta-titulo">
+  <div class="cuenta-dialogo-cabecera">
+    <h2 id="cuenta-titulo"></h2>
+    <button class="cuenta-cerrar" type="button" aria-label="Cerrar ventana">&times;</button>
+  </div>
+
+  <!-- El campo del nombre se muestra solo al crear una cuenta. -->
+  <form class="cuenta-formulario">
+    <label id="campo-nombre" hidden>
+      Nombre
+      <input name="nombre" autocomplete="name">
+    </label>
+    <label>
+      Correo electrónico
+      <input name="email" type="email" autocomplete="email" required>
+    </label>
+    <label>
+      Contraseña
+      <input name="password" type="password" autocomplete="current-password" minlength="8" required>
+    </label>
+    <button type="submit"></button>
+  </form>
+  <p class="cuenta-aviso" aria-live="polite">Demostración: el formulario aún no está conectado a un sistema de cuentas.</p>
+</dialog>
+
+<!-- Enlaces de navegación entre las páginas del sitio. -->
+<nav class="ventanas" aria-label="Navegación principal">
+  <a href="fitnessSport.html" aria-current="page">Inicio</a>
+  <a href="ejercicios.html">Ejercicios</a>
+  <a href="rutinas.html">Rutinas</a>
+  <a href="alimentacion.html">Alimentación</a>
+  <a href="contacto.html">Contacto</a>
+</nav>
+
+<!-- Contenido principal de la página: galería y opiniones de clientes. -->
+<main>
+  <!-- Carrusel de fotos del equipamiento deportivo. -->
+  <section class="galeria" aria-labelledby="titulo-galeria">
+    <h2 id="titulo-galeria">Entrena sin excusas</h2>
+    <p class="subtitulo">Equipamiento y material para tu próxima sesión.</p>
+
+    <div class="carrusel">
+      <button type="button" id="foto-anterior" aria-label="Ver foto anterior">&#8592;</button>
+      <img
+        class="foto-carrusel"
+        id="foto-carrusel"
+        src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80"
+        alt="Equipamiento de gimnasio"
+      >
+      <button type="button" id="foto-siguiente" aria-label="Ver foto siguiente">&#8594;</button>
+      <p class="carrusel-indicador" id="indicador-carrusel" aria-live="polite">Foto 1 de 5</p>
+    </div>
+  </section>
+
+  <!-- Presenta distintas áreas de entrenamiento con tarjetas interactivas. -->
+  <section class="seccion-extra revelar" aria-labelledby="titulo-disciplinas">
+    <h2 id="titulo-disciplinas">Encuentra tu forma de entrenar</h2>
+    <p class="seccion-intro">Explora distintas maneras de moverte y elige la que mejor encaje con tus objetivos.</p>
+
+    <div class="disciplinas-grid">
+      <article class="disciplina">
+        <img
+          src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=80"
+          alt="Mancuernas preparadas para un entrenamiento de fuerza"
+          loading="lazy"
+        >
+        <div class="disciplina-contenido">
+          <h3>Fuerza</h3>
+          <p>Entrena con pesas y ejercicios funcionales para desarrollar fuerza y mejorar tu técnica.</p>
+        </div>
+      </article>
+      <article class="disciplina">
+        <img
+          src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80"
+          alt="Equipamiento y máquinas de gimnasio"
+          loading="lazy"
+        >
+        <div class="disciplina-contenido">
+          <h3>Cardio</h3>
+          <p>Encuentra ideas para trabajar tu resistencia y mantenerte en movimiento a tu ritmo.</p>
+        </div>
+      </article>
+      <article class="disciplina">
+        <img
+          src="https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80"
+          alt="Persona realizando ejercicios de movilidad"
+          loading="lazy"
+        >
+        <div class="disciplina-contenido">
+          <h3>Movilidad</h3>
+          <p>Dedica tiempo a la movilidad, la recuperación y el descanso como parte de tu progreso.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Resume las ventajas de seguir una práctica deportiva equilibrada. -->
+  <section class="seccion-extra revelar" aria-labelledby="titulo-ventajas">
+    <h2 id="titulo-ventajas">Progreso que se adapta a ti</h2>
+    <p class="seccion-intro">Cada persona empieza desde un punto distinto. Construye hábitos sostenibles y avanza paso a paso.</p>
+
+    <div class="ventajas-grid">
+      <article class="ventaja">
+        <span class="ventaja-numero" aria-hidden="true">01</span>
+        <h3>Márcate un objetivo</h3>
+        <p>Elige una meta realista y define qué significa progresar para ti.</p>
+      </article>
+      <article class="ventaja">
+        <span class="ventaja-numero" aria-hidden="true">02</span>
+        <h3>Encuentra tu ritmo</h3>
+        <p>Combina entrenamiento, alimentación equilibrada y descanso sin buscar atajos.</p>
+      </article>
+      <article class="ventaja">
+        <span class="ventaja-numero" aria-hidden="true">03</span>
+        <h3>Sé constante</h3>
+        <p>Los pequeños pasos repetidos con constancia ayudan a crear hábitos duraderos.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Invita a seguir explorando la galería de la página. -->
+  <section class="llamada-accion revelar" aria-labelledby="titulo-accion">
+    <h2 id="titulo-accion">Tu próximo entrenamiento empieza aquí</h2>
+    <p>Inspírate, prepara tu sesión y encuentra el equipamiento que te motive a seguir adelante.</p>
+    <a class="boton-accion" href="#titulo-galeria">Explorar la galería</a>
+  </section>
+
+  <!-- Reseñas mostradas en tarjetas con fondo oscuro y sombra amarilla. -->
+  <section class="reseñas revelar" aria-label="Reseñas de nuestros clientes">
+    <article>
+      <h2>Realización de ejercicios</h2>
+      <p>"Excelente explicación y orientación a la hora de realizar los ejercicios." - Juan P.
+      </p>
+    </article>
+    <article>
+      <h2>Rutinas de ejercicios</h2>
+      <p>"Las rutinas que ofrecen son muy efectivas y fáciles de seguir.
+        He notado cambios positivos en mi fuerza y resistencia." - María L.
+      </p>
+    </article>
+    <article>
+      <h2>Alimentación</h2>
+      <p>"La orientación nutricional que ofrecen es excepcional.
+        Mis hábitos alimenticios han mejorado considerablemente y me siento más energético." - Carlos R.
+      </p>
+    </article>
+    <article>
+      <h2>Explicación alimentaria</h2>
+      <p>"Una guía clara y detallada sobre la alimentación saludable.
+        Me ha ayudado a comprender mejor cómo nutrir mi cuerpo." - Ana S.
+      </p>
+    </article>
+  </section>
+</main>
+
+<!-- Información final del sitio. -->
+<footer>
+  <p>© 2026 Fitness Sport</p>
+  <p>Entrena, come bien y descansa.</p>
+</footer>
+
+<!-- Lógica del carrusel y de la ventana de acceso a la cuenta. -->
+<script>
+  // Fotos del carrusel y sus textos alternativos para accesibilidad.
+  const fotos = [
+    {
+      src: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80",
+      alt: "Equipamiento de gimnasio"
+    },
+    {
+      src: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1200&q=80",
+      alt: "Mancuernas para entrenar"
+    },
+    {
+      src: "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1200&q=80",
+      alt: "Entrenamiento con material deportivo"
+    },
+    {
+      src: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=1200&q=80",
+      alt: "Zona de entrenamiento fitness"
+    },
+    {
+      src: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1200&q=80",
+      alt: "Pesas y equipamiento deportivo"
+    }
+  ];
+
+  // Referencias del carrusel y posición de la foto actual.
+  let indiceFoto = 0;
+  const imagenCarrusel = document.getElementById("foto-carrusel");
+  const indicadorCarrusel = document.getElementById("indicador-carrusel");
+
+  // Avanza o retrocede una posición y actualiza la foto y su indicador.
+  function mostrarFoto(direccion) {
+    indiceFoto = (indiceFoto + direccion + fotos.length) % fotos.length;
+    imagenCarrusel.src = fotos[indiceFoto].src;
+    imagenCarrusel.alt = fotos[indiceFoto].alt;
+    indicadorCarrusel.textContent = `Foto ${indiceFoto + 1} de ${fotos.length}`;
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      imagenCarrusel.animate(
+        [
+          {
+            opacity: 0,
+            transform: `translateX(${direccion > 0 ? "35px" : "-35px"}) scale(0.97)`
+          },
+          { opacity: 1, transform: "translateX(0) scale(1)" }
+        ],
+        { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+    }
+  }
+
+  // Conecta los botones de navegación del carrusel.
+  document.getElementById("foto-anterior").addEventListener("click", () => mostrarFoto(-1));
+  document.getElementById("foto-siguiente").addEventListener("click", () => mostrarFoto(1));
+
+  // Elementos del cuadro de diálogo y sus campos.
+  const dialogoCuenta = document.getElementById("cuenta-dialogo");
+  const formularioCuenta = dialogoCuenta.querySelector("form");
+  const campoNombre = document.getElementById("campo-nombre");
+  const tituloCuenta = document.getElementById("cuenta-titulo");
+  const botonEnviarCuenta = formularioCuenta.querySelector('[type="submit"]');
+  const avisoCuenta = dialogoCuenta.querySelector(".cuenta-aviso");
+
+  // Cambia el formulario entre registro e inicio de sesión.
+  document.querySelectorAll("[data-cuenta-vista]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      const esRegistro = boton.dataset.cuentaVista === "registro";
+      tituloCuenta.textContent = esRegistro ? "Crear cuenta" : "Iniciar sesión";
+      botonEnviarCuenta.textContent = tituloCuenta.textContent;
+      campoNombre.hidden = !esRegistro;
+      campoNombre.querySelector("input").required = esRegistro;
+      formularioCuenta.querySelector('[name="password"]').autocomplete =
+        esRegistro ? "new-password" : "current-password";
+      formularioCuenta.reset();
+      avisoCuenta.textContent = "Demostración: el formulario aún no está conectado a un sistema de cuentas.";
+      dialogoCuenta.showModal();
+    });
+  });
+
+  // Cierra la ventana o muestra un aviso al enviar el formulario de demostración.
+  dialogoCuenta.querySelector(".cuenta-cerrar").addEventListener("click", () => dialogoCuenta.close());
+  formularioCuenta.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    avisoCuenta.textContent = "No se ha enviado: esta página todavía no tiene un sistema de cuentas conectado.";
+  });
+
+  // Permite cambiar de foto con las flechas del teclado.
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") mostrarFoto(-1);
+    if (e.key === "ArrowRight") mostrarFoto(1);
+  });
+
+  // Muestra las secciones suavemente cuando entran en la zona visible de la página.
+  const seccionesRevelables = document.querySelectorAll(".revelar");
+  const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if ("IntersectionObserver" in window && !movimientoReducido) {
+    document.body.classList.add("animaciones-scroll");
+
+    const observadorSecciones = new IntersectionObserver((entradas, observador) => {
+      entradas.forEach((entrada) => {
+        if (entrada.isIntersecting) {
+          entrada.target.classList.add("visible");
+          observador.unobserve(entrada.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    seccionesRevelables.forEach((seccion) => observadorSecciones.observe(seccion));
+  }
+</script>
+</body>
+</html>

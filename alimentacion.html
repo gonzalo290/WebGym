@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Planes de alimentación y recetas sencillas para entrenar y cuidarte con Fitness Sport.">
+  <title>Alimentación | Fitness Sport</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --negro: #000;
+      --carbon: #161616;
+      --amarillo: #ffd60a;
+      --amarillo-claro: #ffe666;
+      --hueso: #f5f5f0;
+      --gris: #a3a3a3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      margin: 0;
+      background:
+        radial-gradient(900px 520px at 88% -4%, rgba(255, 214, 10, .2), transparent 62%),
+        radial-gradient(700px 520px at -8% 55%, rgba(255, 214, 10, .09), transparent 62%),
+        repeating-linear-gradient(135deg, rgba(255, 214, 10, .045) 0 2px, transparent 2px 26px),
+        var(--negro);
+      color: var(--hueso);
+      font: 18px "Barlow", Arial, sans-serif;
+    }
+
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--hueso);
+      outline-offset: 3px;
+    }
+
+    header { position: relative; padding: 56px 20px 34px; text-align: center; }
+    .cuenta-controles { position: absolute; top: 16px; right: 20px; display: flex; gap: 10px; }
+    .cuenta-controles button, .filtros button, .boton-secundario {
+      padding: 9px 14px;
+      border: 1px solid var(--amarillo);
+      background: transparent;
+      color: var(--hueso);
+      font: 700 16px "Barlow Condensed", "Arial Narrow", sans-serif;
+      cursor: pointer;
+      transition: color .2s, background .2s, transform .2s;
+    }
+    .cuenta-controles button:last-child { background: var(--amarillo); color: var(--negro); }
+    .cuenta-controles button:hover, .filtros button:hover, .filtros button[aria-pressed="true"], .boton-secundario:hover {
+      background: var(--amarillo-claro);
+      color: var(--negro);
+    }
+    header h1 {
+      position: relative;
+      isolation: isolate;
+      display: inline-block;
+      margin: 0;
+      color: var(--amarillo);
+      font: 400 clamp(54px, 13vw, 146px)/.95 "Anton", Impact, sans-serif;
+      letter-spacing: .01em;
+    }
+    header h1::before {
+      position: absolute;
+      z-index: -1;
+      top: clamp(5px, .9vw, 12px);
+      left: clamp(5px, .9vw, 12px);
+      color: transparent;
+      content: attr(data-texto);
+      opacity: .55;
+      -webkit-text-stroke: 2px var(--amarillo);
+    }
+    header > p { margin: 20px auto 0; color: var(--gris); font-size: clamp(18px, 2.4vw, 22px); }
+    .ventanas {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 clamp(14px, 4vw, 56px);
+      padding: 0 12px;
+      border-top: 1px solid #262626;
+      border-bottom: 3px solid var(--amarillo);
+      background: rgba(0, 0, 0, .92);
+      backdrop-filter: blur(8px);
+    }
+    .ventanas a {
+      position: relative;
+      padding: 16px 4px;
+      color: var(--hueso);
+      font: 700 24px "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: .04em;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .ventanas a::after {
+      position: absolute;
+      right: 4px;
+      bottom: 9px;
+      left: 4px;
+      height: 3px;
+      background: var(--amarillo);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+    .ventanas a:hover, .ventanas a[aria-current="page"] { color: var(--amarillo); }
+    .ventanas a:hover::after, .ventanas a[aria-current="page"]::after { transform: scaleX(1); }
+    main { flex: 1; }
+    .intro, .seccion, .consejo { width: 100%; max-width: 1280px; margin: 0 auto; padding: 44px clamp(16px, 4vw, 60px) 28px; }
+    .intro h2, .seccion h2, .consejo h2 {
+      margin: 0 0 10px;
+      font: 400 clamp(34px, 5.5vw, 60px)/1.05 "Anton", Impact, sans-serif;
+    }
+    .intro p, .seccion-intro { max-width: 70ch; margin: 0; color: var(--gris); }
+    .filtros { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0 20px; }
+    .filtros button { padding: 8px 13px; font-size: 16px; }
+    .filtros button[aria-pressed="true"] { background: var(--amarillo); color: var(--negro); }
+    .filtros-etiqueta { margin: 20px 0 8px; color: var(--amarillo); font: 700 19px "Barlow Condensed", sans-serif; }
+    .selectores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 26px; }
+    .selector { display: grid; gap: 7px; color: var(--hueso); font: 700 17px "Barlow Condensed", sans-serif; }
+    .selector select, .campo-calculadora input, .campo-calculadora select, .raciones-control select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid #555;
+      border-radius: 0;
+      background: var(--carbon);
+      color: var(--hueso);
+      font: 500 16px "Barlow", sans-serif;
+    }
+    .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .tarjeta {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--carbon);
+      box-shadow: 8px 8px 0 var(--amarillo);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .tarjeta:hover { transform: translateY(-6px); box-shadow: 12px 14px 0 var(--amarillo); }
+    .tarjeta[hidden] { display: none; }
+    .tarjeta-imagen { display: block; width: 100%; height: 210px; object-fit: cover; background: #262626; }
+    .tarjeta-contenido { display: flex; flex: 1; flex-direction: column; padding: 20px; }
+    .etiquetas { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .etiqueta { padding: 4px 8px; background: #252525; color: var(--amarillo); font: 700 14px "Barlow Condensed", sans-serif; }
+    .tarjeta h3 { margin: 0 0 8px; font: 700 28px "Barlow Condensed", sans-serif; }
+    .tarjeta p { margin: 0 0 14px; color: var(--gris); line-height: 1.45; }
+    .datos-tarjeta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: auto 0 16px; padding-top: 10px; color: var(--hueso); font-size: 15px; }
+    .datos-tarjeta strong { color: var(--amarillo); }
+    .macros { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 16px; color: var(--gris); font-size: 15px; }
+    .macros strong { color: var(--hueso); }
+    .boton-principal {
+      align-self: flex-start;
+      padding: 11px 16px;
+      border: 1px solid var(--amarillo);
+      background: transparent;
+      color: var(--hueso);
+      font: 700 17px "Barlow Condensed", sans-serif;
+      cursor: pointer;
+    }
+    .boton-principal:hover { background: var(--amarillo); color: var(--negro); }
+    .sin-resultados { display: none; margin: 20px 0; padding: 22px; border-left: 4px solid var(--amarillo); background: var(--carbon); color: var(--gris); }
+    .sin-resultados.visible { display: block; }
+    .insignia { color: var(--amarillo); font-weight: 700; }
+    .detalle-dialogo {
+      width: min(940px, calc(100% - 28px));
+      max-width: none;
+      max-height: min(90vh, 900px);
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--amarillo);
+      background: var(--carbon);
+      color: var(--hueso);
+      box-shadow: 12px 12px 0 var(--amarillo);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, .84); backdrop-filter: blur(4px); }
+    .detalle-cabecera {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid #383838;
+      background: rgba(22, 22, 22, .97);
+    }
+    .detalle-cabecera h2 { margin: 2px 0 0; color: var(--hueso); font: 400 clamp(28px, 5vw, 42px)/1.05 "Anton", Impact, sans-serif; }
+    .detalle-categoria { color: var(--amarillo); font: 700 15px "Barlow Condensed", sans-serif; letter-spacing: .08em; }
+    .detalle-cerrar, .cuenta-cerrar { flex: 0 0 auto; width: 42px; height: 42px; border: 1px solid var(--amarillo); background: transparent; color: var(--hueso); font-size: 28px; line-height: 1; cursor: pointer; }
+    .detalle-cerrar:hover, .cuenta-cerrar:hover { background: var(--amarillo); color: var(--negro); }
+    .detalle-contenido { padding: 24px; }
+    .resumen-plan { margin: 0 0 18px; color: var(--gris); line-height: 1.5; }
+    .resumen-plan strong { color: var(--amarillo); }
+    .acordeon-comida, .mito { margin: 10px 0; border: 1px solid #383838; background: #101010; }
+    .acordeon-comida > button, .mito > summary {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 0;
+      background: #202020;
+      color: var(--hueso);
+      font: 700 19px "Barlow Condensed", sans-serif;
+      text-align: left;
+      cursor: pointer;
+    }
+    .acordeon-comida > button:hover, .mito > summary:hover { color: var(--amarillo); }
+    .comida-contenido { padding: 16px; }
+    .comida-contenido[hidden] { display: none; }
+    .alergenos { color: var(--amarillo-claro) !important; font-size: 14px; }
+    .ingredientes { margin: 8px 0 16px; padding-left: 22px; }
+    .ingredientes li, .pasos li { margin: 5px 0; }
+    .ingredientes li::marker, .pasos li::marker { color: var(--amarillo); }
+    .consejo-receta { margin: 14px 0 0; padding: 12px; border-left: 3px solid var(--amarillo); color: var(--gris); }
+    .raciones-control { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 10px; color: var(--gris); font-size: 15px; }
+    .raciones-control select { width: auto; min-height: 36px; padding: 5px 8px; }
+    .acciones-modal { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .lista-compra { margin-top: 18px; padding: 18px; border: 1px solid #484848; background: #0c0c0c; }
+    .lista-compra[hidden] { display: none; }
+    .lista-compra h3, .detalle-contenido h3 { color: var(--amarillo); font: 700 25px "Barlow Condensed", sans-serif; }
+    .categoria-compra { margin: 18px 0 6px; color: var(--amarillo); font: 700 19px "Barlow Condensed", sans-serif; text-transform: capitalize; }
+    .lista-compra label { display: block; margin: 6px 0; color: var(--hueso); }
+    .lista-compra input { accent-color: var(--amarillo); }
+    .lista-compra label:has(input:checked) { color: var(--gris); text-decoration: line-through; }
+    .detalle-inferior { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0; }
+    .cuenta-dialogo { width: min(440px, calc(100% - 28px)); padding: 24px; border: 1px solid var(--amarillo); background: var(--carbon); color: var(--hueso); box-shadow: 8px 8px 0 var(--amarillo); }
+    .dialogo-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .dialogo-cabecera h2 { margin: 0; color: var(--amarillo); font: 700 26px "Barlow Condensed", sans-serif; }
+    .cuenta-formulario { display: grid; gap: 12px; }
+    .cuenta-formulario label, .campo-calculadora { display: grid; gap: 6px; font-size: 16px; }
+    .cuenta-formulario input { padding: 10px; border: 1px solid #555; background: #000; color: var(--hueso); font: inherit; }
+    .cuenta-formulario [type="submit"] { padding: 12px; border: 0; background: var(--amarillo); color: var(--negro); font-weight: 700; cursor: pointer; }
+    .cuenta-aviso { color: var(--gris); font-size: 14px; }
+    .principios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .principio { padding: 18px; border-top: 2px solid var(--amarillo); background: var(--carbon); }
+    .principio h3 { margin: 0 0 7px; color: var(--amarillo); font: 700 22px "Barlow Condensed", sans-serif; }
+    .principio p { margin: 0; color: var(--gris); font-size: 16px; line-height: 1.4; }
+    .calculadora { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+    .calculadora .ancho-completo { grid-column: 1 / -1; }
+    .resultado-calculadora { margin: 14px 0 0; color: var(--amarillo); font-weight: 600; }
+    .resultado-calculadora:empty { display: none; }
+    .mitos { margin-top: 18px; }
+    .mito { padding: 0; }
+    .mito > summary { display: block; list-style: none; }
+    .mito > summary::-webkit-details-marker { display: none; }
+    .mito > p { margin: 0; padding: 14px 16px; color: var(--gris); }
+    .consejo { margin-bottom: 52px; }
+    .consejo-contenido { padding: clamp(24px, 5vw, 42px); border-left: 5px solid var(--amarillo); background: var(--carbon); }
+    .consejo h2 { font-size: clamp(30px, 4vw, 44px); }
+    .consejo p { max-width: 75ch; margin: 0; color: var(--gris); }
+    footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 36px; padding: 24px 20px; background: var(--amarillo); color: var(--negro); font: 700 20px "Barlow Condensed", sans-serif; letter-spacing: .03em; }
+    footer p { margin: 0; }
+
+    @media (max-width: 800px) {
+      .rejilla { grid-template-columns: 1fr; gap: 18px; }
+      .principios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .selectores, .calculadora { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      header { padding: 40px 16px 26px; }
+      .cuenta-controles { position: static; justify-content: center; margin-bottom: 18px; }
+      .ventanas a { padding: 13px 3px; font-size: 21px; }
+      .intro, .seccion, .consejo { padding: 32px 14px 20px; }
+      .principios, .selectores, .calculadora { grid-template-columns: 1fr; }
+      .calculadora .ancho-completo { grid-column: auto; }
+      .tarjeta-imagen { height: 175px; }
+      .detalle-contenido { padding: 16px; }
+      .detalle-cabecera { padding: 16px; }
+      .consejo { margin-bottom: 38px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      body { display: block; background: #fff !important; color: #000 !important; font-size: 12pt; }
+      body > header, body > nav, main > :not(.seccion), footer, .acciones-modal, .detalle-cerrar, .boton-principal, .tarjeta-imagen { display: none !important; }
+      dialog[open] { position: static !important; display: block !important; width: 100%; max-width: none; max-height: none; overflow: visible; border: 0; box-shadow: none; background: #fff; color: #000; }
+      .detalle-cabecera { position: static; border: 0; background: #fff; color: #000; }
+      .detalle-cabecera h2, .detalle-categoria, .detalle-contenido h3, .categoria-compra { color: #000 !important; }
+      .detalle-contenido, .comida-contenido, .lista-compra { background: #fff !important; color: #000 !important; }
+      .comida-contenido[hidden] { display: block !important; }
+      .comida-contenido p, .comida-contenido li, .resumen-plan, .ingredientes, .pasos, .lista-compra label { color: #000 !important; }
+      .acordeon-comida, .lista-compra { break-inside: avoid; border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="cuenta-controles" aria-label="Acceso a la cuenta">
+      <button type="button" data-cuenta-vista="registro">Crear cuenta</button>
+      <button type="button" data-cuenta-vista="inicio">Iniciar sesión</button>
+    </div>
+    <h1 data-texto="Alimentación">Alimentación</h1>
+    <p>Come con intención. Elige el plan que encaja con tu objetivo</p>
+  </header>
+
+  <nav class="ventanas" aria-label="Navegación principal">
+    <a href="fitnessSport.html">Inicio</a>
+    <a href="ejercicios.html">Ejercicios</a>
+    <a href="rutinas.html">Rutinas</a>
+    <a href="alimentacion.html" aria-current="page">Alimentación</a>
+    <a href="contacto.html">Contacto</a>
+  </nav>
+
+  <dialog id="cuenta-dialogo" class="cuenta-dialogo" aria-labelledby="cuenta-titulo">
+    <div class="dialogo-cabecera">
+      <h2 id="cuenta-titulo"></h2>
+      <button class="cuenta-cerrar" type="button" aria-label="Cerrar ventana">&times;</button>
+    </div>
+    <form class="cuenta-formulario">
+      <label id="campo-nombre" hidden>Nombre<input name="nombre" autocomplete="name"></label>
+      <label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+      <label>Contraseña<input name="password" type="password" minlength="8" required></label>
+      <button type="submit"></button>
+    </form>
+    <p class="cuenta-aviso" aria-live="polite">Demostración: este formulario aún no está conectado a ningún sistema de cuentas.</p>
+  </dialog>
+
+  <main>
+    <section class="intro" aria-labelledby="titulo-intro">
+      <h2 id="titulo-intro">Encuentra tu forma de comer</h2>
+      <p>La alimentación depende de tu objetivo, tus preferencias y tu estilo de vida. No existe una dieta única para todos: elige ideas flexibles, suficientes y sostenibles para ti.</p>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-planes">
+      <h2 id="titulo-planes">Planes de alimentación</h2>
+      <p class="seccion-intro">Explora ejemplos orientativos; las cantidades y necesidades pueden variar según cada persona.</p>
+      <div class="filtros-etiqueta">Objetivo</div>
+      <div class="filtros" id="filtro-objetivo" role="group" aria-label="Filtrar por objetivo">
+        <button type="button" data-objetivo="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-objetivo="perder-grasa" aria-pressed="false">Perder grasa</button>
+        <button type="button" data-objetivo="ganar-musculo" aria-pressed="false">Ganar músculo</button>
+        <button type="button" data-objetivo="definicion" aria-pressed="false">Definición</button>
+        <button type="button" data-objetivo="mantenimiento" aria-pressed="false">Mantenimiento</button>
+        <button type="button" data-objetivo="rendimiento" aria-pressed="false">Rendimiento deportivo</button>
+        <button type="button" data-objetivo="salud" aria-pressed="false">Salud y energía</button>
+      </div>
+      <div class="filtros-etiqueta">Tipo de dieta</div>
+      <div class="filtros" id="filtro-dieta" role="group" aria-label="Filtrar por tipo de dieta">
+        <button type="button" data-dieta="todas" aria-pressed="true">Sin restricciones</button>
+        <button type="button" data-dieta="mediterranea" aria-pressed="false">Mediterránea</button>
+        <button type="button" data-dieta="alta-proteina" aria-pressed="false">Alta en proteína</button>
+        <button type="button" data-dieta="baja-carbohidratos" aria-pressed="false">Baja en carbohidratos</button>
+        <button type="button" data-dieta="vegetariana" aria-pressed="false">Vegetariana</button>
+        <button type="button" data-dieta="vegana" aria-pressed="false">Vegana</button>
+        <button type="button" data-dieta="sin-gluten" aria-pressed="false">Sin gluten</button>
+        <button type="button" data-dieta="sin-lactosa" aria-pressed="false">Sin lactosa</button>
+      </div>
+      <div class="selectores">
+        <label class="selector">Tiempo de preparación
+          <select id="filtro-tiempo" aria-label="Filtrar por tiempo de preparación">
+            <option value="todos">Cualquier duración</option><option value="rapido">Menos de 15 min</option><option value="medio">15–30 min</option><option value="largo">Más de 30 min</option>
+          </select>
+        </label>
+        <label class="selector">Presupuesto
+          <select id="filtro-presupuesto" aria-label="Filtrar por presupuesto">
+            <option value="todos">Cualquier presupuesto</option><option value="economico">Económico</option><option value="medio">Medio</option>
+          </select>
+        </label>
+        <label class="selector">Momento del día
+          <select id="filtro-momento" aria-label="Filtrar por momento del día">
+            <option value="todos">Cualquier momento</option><option value="desayuno">Desayuno</option><option value="comida">Comida</option><option value="cena">Cena</option><option value="snack">Snack</option><option value="pre-entreno">Pre-entreno</option><option value="post-entreno">Post-entreno</option>
+          </select>
+        </label>
+      </div>
+      <div class="sin-resultados" id="sin-planes" role="status">No hay planes con esta combinación todavía. Puedes quitar los filtros y probar otra combinación. <button class="boton-secundario quitar-filtros" type="button">Quitar filtros</button></div>
+      <div class="rejilla" id="rejilla-planes" aria-live="polite" aria-label="Planes de alimentación"></div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-recetario">
+      <h2 id="titulo-recetario">Recetario sencillo</h2>
+      <p class="seccion-intro">Ideas cotidianas para distintas comidas; revisa siempre las etiquetas si debes evitar un alérgeno.</p>
+      <div class="sin-resultados" id="sin-recetas" role="status">No encontramos recetas con esos filtros. <button class="boton-secundario quitar-filtros" type="button">Quitar filtros</button></div>
+      <div class="rejilla" id="rejilla-recetas" aria-live="polite" aria-label="Recetas disponibles"></div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-calculadora">
+      <h2 id="titulo-calculadora">Calculadora orientativa</h2>
+      <p class="seccion-intro">Estimación basada en Mifflin–St Jeor; no es una prescripción ni sustituye una valoración individual.</p>
+      <form class="calculadora" id="form-calculadora" novalidate>
+        <label class="campo-calculadora">Edad (años)<input name="edad" type="number" min="18" max="100" required></label>
+        <label class="campo-calculadora">Sexo usado por la fórmula
+          <select name="sexo" required><option value="">Selecciona</option><option value="mujer">Mujer</option><option value="hombre">Hombre</option></select>
+        </label>
+        <label class="campo-calculadora">Peso (kg)<input name="peso" type="number" min="35" max="250" step="0.1" required></label>
+        <label class="campo-calculadora">Altura (cm)<input name="altura" type="number" min="130" max="220" required></label>
+        <label class="campo-calculadora">Actividad
+          <select name="actividad" required><option value="">Selecciona</option><option value="1.2">Baja (poco movimiento)</option><option value="1.375">Ligera (1–3 días/semana)</option><option value="1.55">Moderada (3–5 días/semana)</option><option value="1.725">Alta (6–7 días/semana)</option></select>
+        </label>
+        <label class="campo-calculadora">Objetivo
+          <select name="objetivo" required><option value="">Selecciona</option><option value="deficit">Déficit moderado</option><option value="mantener">Mantener</option><option value="superavit">Superávit moderado</option></select>
+        </label>
+        <button class="boton-principal ancho-completo" type="submit">Calcular estimación</button>
+      </form>
+      <p class="resultado-calculadora" id="resultado-calculadora" aria-live="polite"></p>
+      <p class="seccion-intro">No se ofrecen objetivos por debajo de 1.400 kcal para mujeres ni 1.600 kcal para hombres. Si el cálculo queda bajo, se muestra el mínimo de seguridad como aviso, no como recomendación personalizada.</p>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-principios">
+      <h2 id="titulo-principios">Principios básicos</h2>
+      <div class="rejilla principios">
+        <article class="principio"><h3>Proteína suficiente</h3><p>Incluye fuentes variadas según tus preferencias y necesidades; no hace falta depender de suplementos.</p></article>
+        <article class="principio"><h3>Hidratación</h3><p>Bebe con regularidad y ajusta la ingesta al calor, la actividad y la sed.</p></article>
+        <article class="principio"><h3>Fibra y verduras</h3><p>Legumbres, frutas, verduras y cereales integrales aportan variedad y fibra.</p></article>
+        <article class="principio"><h3>Cambios moderados</h3><p>Evita restricciones extremas y busca ajustes que puedas mantener.</p></article>
+        <article class="principio"><h3>Come con calma</h3><p>Dedicar tiempo a comer ayuda a disfrutar y reconocer mejor la saciedad.</p></article>
+        <article class="principio"><h3>Planifica tu semana</h3><p>Deja opciones sencillas preparadas para que comer bien sea más práctico.</p></article>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-mitos">
+      <h2 id="titulo-mitos">Mitos habituales</h2>
+      <div class="mitos">
+        <details class="mito"><summary>¿Cenar tarde engorda?</summary><p>El horario por sí solo no determina el cambio de peso. Importan el patrón de alimentación, las necesidades y el contexto personal.</p></details>
+        <details class="mito"><summary>¿Los hidratos por la noche son malos?</summary><p>No hay una hora universal en la que los hidratos sean perjudiciales. Puedes incluirlos según tus preferencias y actividad.</p></details>
+        <details class="mito"><summary>¿Hay alimentos que queman grasa?</summary><p>Ningún alimento quema grasa de forma aislada. Desconfía de promesas rápidas y prioriza hábitos sostenibles.</p></details>
+        <details class="mito"><summary>¿Hay que comer cada tres horas?</summary><p>No es obligatorio. La frecuencia puede adaptarse al hambre, la rutina y las necesidades de cada persona.</p></details>
+      </div>
+    </section>
+
+    <aside class="consejo" aria-labelledby="titulo-aviso">
+      <div class="consejo-contenido">
+        <h2 id="titulo-aviso">Información para cuidarte</h2>
+        <p>El contenido es general y educativo; no sustituye a un médico ni a un dietista-nutricionista. Consulta con un profesional si tienes alergias, intolerancias, diabetes, embarazo, lactancia, enfermedad, tomas medicación o tienes antecedentes de trastornos de la conducta alimentaria.</p>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="detalle-dialogo" class="detalle-dialogo" aria-labelledby="detalle-titulo">
+    <div class="detalle-cabecera">
+      <div><span class="detalle-categoria" id="detalle-categoria"></span><h2 id="detalle-titulo"></h2></div>
+      <button class="detalle-cerrar" type="button" aria-label="Cerrar detalle">&times;</button>
+    </div>
+    <div class="detalle-contenido" id="detalle-contenido"></div>
+  </dialog>
+
+  <footer><p>© 2026 Fitness Sport</p><p>Entrena, come bien y descansa.</p></footer>
+
+  <script>
+    // Los ingredientes se guardan por ración y la lista de compra escala sus cantidades.
+    const ingrediente = (nombre, cantidad, unidad, categoria) => ({ nombre, cantidad, unidad, categoria });
+    const receta = (id, nombre, momento, dietas, alergenos, kcal, proteina, hidratos, grasas, minutos, presupuesto, ingredientes, pasos, consejo, objetivos = ["todos"]) => ({
+      id, nombre, momento, dietas, alergenos, calorias: kcal, proteina, hidratos, grasas,
+      tiempo: minutos, dificultad: minutos > 30 ? "media" : "fácil", raciones: 1, presupuesto, ingredientes, pasos, consejo, objetivos
+    });
+
+    const recetas = [
+      receta("avena-fruta", "Avena con plátano y canela", "desayuno", ["mediterranea","vegana","sin-lactosa","sin-huevo"], [], 390, 13, 65, 9, 10, "economico", [ingrediente("Copos de avena", 50, "g", "cereales y legumbres"), ingrediente("Bebida de soja", 200, "ml", "lácteos o alternativas"), ingrediente("Plátano", 1, "unidad", "frutas"), ingrediente("Canela", 1, "g", "despensa")], ["Calienta la avena con la bebida en un cazo durante 5–7 minutos, removiendo.", "Sirve con el plátano en rodajas y una pizca de canela."], "Puedes dejarla preparada la noche anterior en la nevera.", ["perder-grasa","ganar-musculo","mantenimiento","salud","rendimiento"]),
+      receta("tortitas-avena", "Tortitas de avena y huevo", "desayuno", ["alta-proteina","sin-lactosa"], ["huevo","gluten"], 420, 24, 49, 13, 15, "economico", [ingrediente("Copos de avena", 50, "g", "cereales y legumbres"), ingrediente("Huevo", 1, "unidad", "proteínas"), ingrediente("Clara de huevo", 100, "g", "proteínas"), ingrediente("Leche", 50, "ml", "lácteos o alternativas"), ingrediente("Fresas", 80, "g", "frutas")], ["Tritura la avena, el huevo, la clara y la leche hasta obtener una mezcla homogénea.", "Cocina porciones pequeñas en una sartén antiadherente a fuego medio, 2 minutos por lado.", "Acompaña con fresas lavadas y cortadas."], "Para una opción sin gluten, usa avena certificada y revisa el etiquetado.", ["ganar-musculo","definicion","perder-grasa"]),
+      receta("tostada-aguacate", "Tostada de aguacate y huevo", "desayuno", ["mediterranea","vegetariana"], ["gluten","huevo"], 390, 18, 38, 19, 10, "medio", [ingrediente("Pan integral", 70, "g", "cereales y legumbres"), ingrediente("Aguacate", 50, "g", "grasas saludables"), ingrediente("Huevo", 1, "unidad", "proteínas"), ingrediente("Tomate", 60, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Tuesta el pan y aplasta el aguacate con unas gotas de limón.", "Cocina el huevo a la plancha o cocido y colócalo sobre la tostada.", "Añade tomate en rodajas y un hilo de aceite."], "Revisa el pan si necesitas evitar gluten.", ["mantenimiento","salud","ganar-musculo"]),
+      receta("yogur-frutos", "Yogur con frutas y frutos secos", "desayuno", ["mediterranea","vegetariana","sin-gluten"], ["lactosa","frutos secos"], 350, 18, 36, 15, 5, "medio", [ingrediente("Yogur natural", 150, "g", "lácteos o alternativas"), ingrediente("Manzana", 100, "g", "frutas"), ingrediente("Nueces", 15, "g", "grasas saludables"), ingrediente("Copos de avena", 20, "g", "cereales y legumbres")], ["Lava la manzana y córtala en dados.", "Sirve sobre el yogur y añade las nueces picadas y la avena."], "Usa yogur sin lactosa o de soja si lo necesitas; comprueba el etiquetado.", ["mantenimiento","salud","definicion"]),
+      receta("tofu-revuelto", "Revuelto de tofu y espinacas", "desayuno", ["vegana","vegetariana","sin-lactosa"], ["soja"], 320, 24, 18, 17, 15, "medio", [ingrediente("Tofu firme", 150, "g", "proteínas"), ingrediente("Espinacas", 60, "g", "verduras"), ingrediente("Tomate", 80, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables"), ingrediente("Cúrcuma", 1, "g", "despensa")], ["Desmenuza el tofu con un tenedor.", "Saltea las espinacas y el tomate con aceite 3 minutos.", "Añade el tofu y la cúrcuma y cocina 5 minutos, removiendo."], "Refrigera en un recipiente cerrado y consume en 2 días.", ["mantenimiento","ganar-musculo","salud"]),
+      receta("pudin-chia", "Pudin de chía y mango", "desayuno", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 330, 9, 40, 16, 5, "medio", [ingrediente("Semillas de chía", 20, "g", "grasas saludables"), ingrediente("Bebida de soja", 180, "ml", "lácteos o alternativas"), ingrediente("Mango", 100, "g", "frutas"), ingrediente("Copos de avena", 20, "g", "cereales y legumbres")], ["Mezcla la chía con la bebida y deja reposar en frío al menos 3 horas.", "Sirve con mango cortado y avena por encima."], "Prepara la noche anterior; revisa etiquetas de la bebida vegetal.", ["mantenimiento","salud"]),
+      receta("queso-tomate", "Tostada de queso fresco y tomate", "desayuno", ["mediterranea","vegetariana"], ["gluten","lactosa"], 310, 19, 35, 10, 8, "economico", [ingrediente("Pan integral", 60, "g", "cereales y legumbres"), ingrediente("Queso fresco", 60, "g", "lácteos o alternativas"), ingrediente("Tomate", 80, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Tuesta el pan y corta el tomate en rodajas.", "Añade el queso y el tomate, y termina con aceite de oliva."], "Comprueba si el queso es sin lactosa cuando sea necesario.", ["perder-grasa","mantenimiento","salud"]),
+      receta("batido-avena", "Batido de avena, cacao y plátano", "desayuno", ["vegana","sin-lactosa","vegetariana"], ["soja"], 380, 15, 62, 9, 5, "economico", [ingrediente("Plátano", 1, "unidad", "frutas"), ingrediente("Bebida de soja", 200, "ml", "lácteos o alternativas"), ingrediente("Copos de avena", 35, "g", "cereales y legumbres"), ingrediente("Cacao puro", 5, "g", "despensa")], ["Tritura todos los ingredientes hasta que el batido quede uniforme.", "Añade agua o hielo si prefieres una textura más ligera."], "La avena puede contener gluten por contaminación: revisa la etiqueta.", ["rendimiento","ganar-musculo"]),
+      receta("pollo-arroz", "Pollo con arroz y verduras", "comida", ["mediterranea","alta-proteina","sin-gluten","sin-lactosa"], [], 560, 42, 66, 14, 30, "economico", [ingrediente("Pechuga de pollo", 150, "g", "proteínas"), ingrediente("Arroz", 70, "g", "cereales y legumbres"), ingrediente("Calabacín", 100, "g", "verduras"), ingrediente("Pimiento", 70, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece el arroz siguiendo las instrucciones del paquete.", "Corta el pollo y las verduras; cocina el pollo completamente en una sartén.", "Añade las verduras y saltea 6–8 minutos. Sirve con el arroz."], "Guarda refrigerado hasta 2 días y recalienta completamente.", ["perder-grasa","ganar-musculo","definicion","rendimiento"]),
+      receta("pasta-atun", "Pasta integral con atún", "comida", ["mediterranea","alta-proteina"], ["gluten","pescado"], 540, 34, 69, 13, 20, "economico", [ingrediente("Pasta integral", 75, "g", "cereales y legumbres"), ingrediente("Atún al natural", 80, "g", "proteínas"), ingrediente("Tomate triturado", 120, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables"), ingrediente("Orégano", 1, "g", "despensa")], ["Cuece la pasta según el tiempo del paquete y escúrrela.", "Calienta el tomate con aceite y orégano durante 5 minutos.", "Añade el atún escurrido y mezcla con la pasta."], "Para una opción sin gluten, elige pasta certificada y revisa etiquetas.", ["mantenimiento","rendimiento","ganar-musculo"]),
+      receta("lentejas", "Lentejas estofadas con verduras", "comida", ["vegana","vegetariana","sin-lactosa","sin-gluten"], [], 510, 25, 76, 11, 40, "economico", [ingrediente("Lentejas cocidas", 180, "g", "cereales y legumbres"), ingrediente("Zanahoria", 70, "g", "verduras"), ingrediente("Patata", 100, "g", "verduras"), ingrediente("Cebolla", 50, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Pocha cebolla y zanahoria picadas con aceite durante 5 minutos.", "Añade patata en dados, lentejas y agua hasta cubrir.", "Cuece suavemente 20–25 minutos, hasta que la patata esté tierna."], "En olla rápida, ajusta el tiempo según las instrucciones del fabricante.", ["perder-grasa","mantenimiento","salud","ganar-musculo"]),
+      receta("garbanzos-ensalada", "Ensalada completa de garbanzos", "comida", ["mediterranea","vegana","vegetariana","sin-gluten","sin-lactosa"], [], 490, 22, 60, 17, 15, "economico", [ingrediente("Garbanzos cocidos", 160, "g", "cereales y legumbres"), ingrediente("Tomate", 100, "g", "verduras"), ingrediente("Pepino", 70, "g", "verduras"), ingrediente("Pimiento", 60, "g", "verduras"), ingrediente("Aceite de oliva", 8, "ml", "grasas saludables")], ["Aclara y escurre los garbanzos.", "Lava y corta las verduras en dados.", "Mezcla todo y aliña con aceite, limón y una pizca de sal."], "Añade perejil o limón; guarda en frío hasta 24 horas.", ["perder-grasa","mantenimiento","salud"]),
+      receta("salmon-patata", "Salmón al horno con patata", "comida", ["mediterranea","sin-gluten","sin-lactosa"], ["pescado"], 610, 38, 53, 26, 35, "medio", [ingrediente("Salmón", 140, "g", "proteínas"), ingrediente("Patata", 180, "g", "verduras"), ingrediente("Brócoli", 100, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables"), ingrediente("Limón", 20, "g", "frutas")], ["Precalienta el horno a 200 °C.", "Corta la patata en gajos, añade aceite y hornea 20 minutos.", "Añade el salmón y el brócoli; hornea 12–15 minutos más hasta que el pescado esté hecho."], "Comprueba que el salmón esté bien cocinado y evita la contaminación cruzada.", ["mantenimiento","salud","rendimiento"]),
+      receta("bowl-quinoa", "Bowl de quinoa y verduras", "comida", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 480, 18, 67, 16, 25, "medio", [ingrediente("Quinoa", 65, "g", "cereales y legumbres"), ingrediente("Edamame", 80, "g", "proteínas"), ingrediente("Pepino", 70, "g", "verduras"), ingrediente("Zanahoria", 60, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Aclara la quinoa y cuécela según el paquete, normalmente 12–15 minutos.", "Cuece el edamame según sus instrucciones.", "Sirve con pepino y zanahoria cortados y aliña al gusto."], "Para opción sin gluten, verifica certificación de la quinoa y de los condimentos.", ["mantenimiento","salud","ganar-musculo"]),
+      receta("pavo-boniato", "Pavo con boniato y judías verdes", "comida", ["alta-proteina","sin-gluten","sin-lactosa"], [], 520, 42, 55, 13, 30, "medio", [ingrediente("Pechuga de pavo", 150, "g", "proteínas"), ingrediente("Boniato", 180, "g", "verduras"), ingrediente("Judías verdes", 120, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Hornea el boniato a 200 °C durante 25–30 minutos en dados.", "Cocina el pavo a la plancha hasta que esté completamente hecho.", "Cuece las judías verdes 7–9 minutos y sirve todo junto."], "Puedes cocinar una ración extra para otra comida y conservarla en frío.", ["perder-grasa","definicion","ganar-musculo"]),
+      receta("tofu-arroz", "Tofu salteado con arroz", "comida", ["vegana","vegetariana","sin-lactosa"], ["soja"], 530, 27, 68, 17, 25, "economico", [ingrediente("Tofu firme", 150, "g", "proteínas"), ingrediente("Arroz", 65, "g", "cereales y legumbres"), ingrediente("Brócoli", 100, "g", "verduras"), ingrediente("Zanahoria", 60, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece el arroz y reserva.", "Dora el tofu en dados con aceite durante 6–8 minutos.", "Añade las verduras troceadas, saltea hasta que estén tiernas y sirve con arroz."], "Revisa que la salsa de soja o el tamari sea sin gluten si lo necesitas.", ["ganar-musculo","mantenimiento","salud"]),
+      receta("alubias-verduras", "Alubias blancas con verduras", "comida", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 470, 24, 68, 10, 25, "economico", [ingrediente("Alubias cocidas", 180, "g", "cereales y legumbres"), ingrediente("Espinacas", 60, "g", "verduras"), ingrediente("Tomate triturado", 100, "g", "verduras"), ingrediente("Cebolla", 40, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Sofríe la cebolla con aceite durante 4 minutos.", "Añade el tomate y cocina 5 minutos.", "Incorpora las alubias y espinacas y calienta 8 minutos a fuego bajo."], "El guiso se conserva 2 días refrigerado y admite congelación.", ["salud","perder-grasa","mantenimiento"]),
+      receta("cuscus-pollo", "Cuscús integral con pollo", "comida", ["alta-proteina","mediterranea"], ["gluten"], 570, 40, 72, 13, 20, "economico", [ingrediente("Cuscús integral", 70, "g", "cereales y legumbres"), ingrediente("Pechuga de pollo", 140, "g", "proteínas"), ingrediente("Calabacín", 80, "g", "verduras"), ingrediente("Zanahoria", 60, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Hidrata el cuscús con agua caliente siguiendo las instrucciones del paquete.", "Cocina el pollo en dados hasta que esté hecho.", "Saltea las verduras y mezcla con el cuscús y el pollo."], "El cuscús contiene gluten; sustituye por arroz y revisa etiquetas si lo necesitas.", ["ganar-musculo","rendimiento"]),
+      receta("merluza-patata", "Merluza con patata y verduras", "comida", ["mediterranea","sin-gluten","sin-lactosa"], ["pescado"], 450, 36, 52, 10, 30, "medio", [ingrediente("Merluza", 160, "g", "proteínas"), ingrediente("Patata", 160, "g", "verduras"), ingrediente("Calabacín", 100, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables"), ingrediente("Limón", 20, "g", "frutas")], ["Cuece la patata en rodajas hasta que esté tierna.", "Cocina la merluza a la plancha 3–4 minutos por lado, según grosor.", "Saltea el calabacín y sirve todo con limón."], "Mantén el pescado refrigerado y cocina completamente.", ["perder-grasa","definicion","salud"]),
+      receta("ensalada-atun", "Ensalada de atún y patata", "comida", ["mediterranea","sin-gluten","sin-lactosa"], ["pescado"], 490, 31, 52, 16, 20, "economico", [ingrediente("Atún al natural", 80, "g", "proteínas"), ingrediente("Patata", 160, "g", "verduras"), ingrediente("Tomate", 80, "g", "verduras"), ingrediente("Huevo", 1, "unidad", "proteínas"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece la patata y el huevo hasta que estén hechos; deja enfriar.", "Corta la patata, el huevo y el tomate.", "Mezcla con el atún escurrido y aliña con aceite."], "Guarda refrigerada y consume en el mismo día.", ["perder-grasa","mantenimiento"]),
+      receta("pasta-lentejas", "Pasta de lentejas con tomate", "comida", ["vegana","vegetariana","sin-lactosa"], [], 500, 27, 74, 10, 20, "medio", [ingrediente("Pasta de lentejas", 75, "g", "cereales y legumbres"), ingrediente("Tomate triturado", 120, "g", "verduras"), ingrediente("Espinacas", 50, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables"), ingrediente("Albahaca", 2, "g", "despensa")], ["Cuece la pasta según el paquete.", "Calienta el tomate y añade las espinacas hasta que se ablanden.", "Mezcla con la pasta escurrida y añade albahaca."], "Revisa etiquetas y advertencias de trazas para necesidades sin gluten.", ["vegano","ganar-musculo","salud"]),
+      receta("crema-calabaza", "Crema de calabaza y zanahoria", "cena", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 280, 7, 42, 10, 30, "economico", [ingrediente("Calabaza", 180, "g", "verduras"), ingrediente("Zanahoria", 80, "g", "verduras"), ingrediente("Patata", 60, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables"), ingrediente("Agua", 250, "ml", "despensa")], ["Pela y trocea las verduras; cúbrelas con agua en una olla.", "Cuece 20 minutos hasta que estén tiernas.", "Tritura con aceite y ajusta la textura con agua."], "Refrigera hasta 2 días o congela en porciones.", ["perder-grasa","salud","mantenimiento"]),
+      receta("tortilla-ensalada", "Tortilla francesa con ensalada", "cena", ["vegetariana","sin-gluten","sin-lactosa"], ["huevo"], 350, 23, 18, 21, 12, "economico", [ingrediente("Huevos", 2, "unidades", "proteínas"), ingrediente("Lechuga", 60, "g", "verduras"), ingrediente("Tomate", 100, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Bate los huevos y cuájalos en una sartén antiadherente a fuego medio.", "Lava y corta la lechuga y el tomate.", "Sirve la tortilla con la ensalada aliñada."], "Añade champiñones o calabacín para variar.", ["perder-grasa","definicion","mantenimiento"]),
+      receta("crema-huevo", "Crema de verduras con huevo", "cena", ["vegetariana","sin-gluten","sin-lactosa"], ["huevo"], 340, 18, 39, 13, 30, "economico", [ingrediente("Calabacín", 150, "g", "verduras"), ingrediente("Puerro", 50, "g", "verduras"), ingrediente("Patata", 80, "g", "verduras"), ingrediente("Huevo", 1, "unidad", "proteínas"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece las verduras troceadas con agua durante 20 minutos.", "Tritura con el aceite hasta obtener una crema fina.", "Cuece el huevo 9–10 minutos, pélalo y sírvelo troceado sobre la crema."], "Puedes preparar la crema con antelación y añadir el huevo al servir.", ["salud","perder-grasa","mantenimiento"]),
+      receta("merluza-plancha", "Merluza a la plancha con limón", "cena", ["mediterranea","sin-gluten","sin-lactosa"], ["pescado"], 300, 35, 12, 12, 12, "medio", [ingrediente("Merluza", 170, "g", "proteínas"), ingrediente("Espárragos", 100, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables"), ingrediente("Limón", 20, "g", "frutas")], ["Seca la merluza con papel de cocina y calienta una sartén.", "Cocina 3–4 minutos por lado hasta que esté hecha.", "Saltea los espárragos y sirve con limón."], "Evita la contaminación cruzada con alimentos listos para comer.", ["perder-grasa","definicion","salud"]),
+      receta("wok-tofu", "Wok de verduras con tofu", "cena", ["vegana","vegetariana","sin-lactosa"], ["soja"], 390, 25, 32, 18, 20, "medio", [ingrediente("Tofu firme", 150, "g", "proteínas"), ingrediente("Pimiento", 70, "g", "verduras"), ingrediente("Brócoli", 80, "g", "verduras"), ingrediente("Zanahoria", 60, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Corta el tofu y las verduras en trozos similares.", "Dora el tofu con aceite 5–6 minutos.", "Añade las verduras y saltea 6–8 minutos; condimenta al gusto."], "Revisa la etiqueta de la salsa si añades condimentos preparados.", ["vegano","perder-grasa","mantenimiento"]),
+      receta("pavo-calabacin", "Pavo con calabacín y tomate", "cena", ["alta-proteina","sin-gluten","sin-lactosa","baja-carbohidratos"], [], 340, 39, 18, 13, 20, "medio", [ingrediente("Pechuga de pavo", 150, "g", "proteínas"), ingrediente("Calabacín", 150, "g", "verduras"), ingrediente("Tomate", 80, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Corta el pavo y el calabacín en dados.", "Cocina el pavo completamente en una sartén con aceite.", "Añade calabacín y tomate y cocina 8–10 minutos."], "Acompáñalo con pan o patata según apetito y necesidades.", ["perder-grasa","definicion","ganar-musculo"]),
+      receta("ensalada-lentejas", "Ensalada templada de lentejas", "cena", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 390, 22, 54, 10, 15, "economico", [ingrediente("Lentejas cocidas", 150, "g", "cereales y legumbres"), ingrediente("Espinacas", 50, "g", "verduras"), ingrediente("Tomate", 80, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables"), ingrediente("Limón", 15, "g", "frutas")], ["Aclara las lentejas y caliéntalas suavemente.", "Añade las espinacas y el tomate cortado.", "Aliña con aceite y limón y sirve templado."], "También puedes tomarla fría; guarda refrigerada hasta 24 horas.", ["salud","perder-grasa","mantenimiento"]),
+      receta("hummus-bastones", "Hummus con bastones de verduras", "snack", ["vegana","vegetariana","sin-lactosa"], ["sésamo"], 260, 10, 29, 13, 10, "economico", [ingrediente("Garbanzos cocidos", 90, "g", "cereales y legumbres"), ingrediente("Tahini", 10, "g", "grasas saludables"), ingrediente("Zanahoria", 80, "g", "verduras"), ingrediente("Pepino", 80, "g", "verduras"), ingrediente("Limón", 15, "g", "frutas")], ["Tritura garbanzos, tahini, limón y un poco de agua.", "Corta la zanahoria y el pepino en bastones.", "Sirve las verduras con el hummus."], "El tahini contiene sésamo; omítelo si debes evitarlo y revisa etiquetas.", ["perder-grasa","mantenimiento","salud"]),
+      receta("requeson-fruta", "Requesón con fruta", "snack", ["vegetariana","sin-gluten"], ["lactosa"], 240, 20, 25, 7, 5, "economico", [ingrediente("Requesón", 100, "g", "lácteos o alternativas"), ingrediente("Pera", 120, "g", "frutas"), ingrediente("Semillas de calabaza", 8, "g", "grasas saludables")], ["Lava y corta la pera.", "Sirve con el requesón y añade las semillas."], "Para intolerancia, elige una alternativa adecuada y comprueba su etiqueta.", ["definicion","ganar-musculo","perder-grasa"]),
+      receta("batido-proteina", "Batido de proteína y plátano", "snack", ["alta-proteina","sin-gluten"], ["lactosa"], 300, 26, 38, 5, 5, "medio", [ingrediente("Leche", 200, "ml", "lácteos o alternativas"), ingrediente("Plátano", 1, "unidad", "frutas"), ingrediente("Proteína en polvo", 20, "g", "proteínas"), ingrediente("Cacao puro", 3, "g", "despensa")], ["Tritura la leche, el plátano, el cacao y la proteína en polvo.", "Sirve recién preparado."], "El suplemento es opcional; comprueba alérgenos e ingredientes del producto.", ["ganar-musculo","definicion","rendimiento"]),
+      receta("frutos-fruta", "Fruta con frutos secos", "snack", ["vegana","vegetariana","sin-gluten","sin-lactosa"], ["frutos secos"], 220, 5, 27, 12, 3, "medio", [ingrediente("Manzana", 150, "g", "frutas"), ingrediente("Almendras", 15, "g", "grasas saludables")], ["Lava la fruta y córtala si lo prefieres.", "Acompáñala con las almendras."], "No lo ofrezcas a personas con alergia a frutos secos.", ["mantenimiento","salud","perder-grasa"]),
+      receta("edamame", "Edamame con limón", "snack", ["vegana","vegetariana","sin-gluten","sin-lactosa"], ["soja"], 190, 18, 15, 7, 8, "medio", [ingrediente("Edamame", 120, "g", "proteínas"), ingrediente("Limón", 15, "g", "frutas"), ingrediente("Sal", 1, "g", "despensa")], ["Cuece el edamame según las indicaciones del envase.", "Escurre y añade limón; ajusta la sal con moderación."], "Comprueba si el producto contiene advertencias de trazas.", ["ganar-musculo","vegano"]),
+      receta("tostada-pavo", "Tostada de pavo y tomate", "snack", ["alta-proteina"], ["gluten"], 250, 20, 32, 5, 7, "economico", [ingrediente("Pan integral", 50, "g", "cereales y legumbres"), ingrediente("Pavo cocido", 40, "g", "proteínas"), ingrediente("Tomate", 50, "g", "verduras"), ingrediente("Aceite de oliva", 3, "ml", "grasas saludables")], ["Tuesta el pan y corta el tomate.", "Monta la tostada con pavo y tomate y añade unas gotas de aceite."], "Revisa el etiquetado de fiambres y pan según tus necesidades.", ["perder-grasa","ganar-musculo"]),
+      receta("platano-cacahuete", "Plátano con crema de cacahuete", "pre-entreno", ["vegana","vegetariana","sin-gluten","sin-lactosa"], ["cacahuete"], 250, 7, 36, 10, 3, "economico", [ingrediente("Plátano", 1, "unidad", "frutas"), ingrediente("Crema de cacahuete", 15, "g", "grasas saludables")], ["Pela el plátano y acompaña con crema de cacahuete.", "Tómalo con tiempo suficiente para que te resulte cómodo antes de entrenar."], "El cacahuete es un alérgeno; evita su consumo en caso de alergia.", ["rendimiento","ganar-musculo"]),
+      receta("arroz-pollo", "Arroz con pollo para entrenar", "post-entreno", ["alta-proteina","sin-gluten","sin-lactosa"], [], 570, 42, 72, 12, 25, "economico", [ingrediente("Arroz", 75, "g", "cereales y legumbres"), ingrediente("Pechuga de pollo", 140, "g", "proteínas"), ingrediente("Zanahoria", 60, "g", "verduras"), ingrediente("Guisantes", 50, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece el arroz según las instrucciones.", "Cocina el pollo troceado hasta que esté hecho.", "Saltea zanahoria y guisantes; mezcla con arroz y pollo."], "También sirve como comida completa; refrigera pronto las sobras.", ["rendimiento","ganar-musculo"]),
+      receta("batido-recuperacion", "Batido de recuperación con yogur", "post-entreno", ["vegetariana","sin-gluten"], ["lactosa"], 360, 24, 49, 8, 5, "medio", [ingrediente("Yogur natural", 150, "g", "lácteos o alternativas"), ingrediente("Plátano", 1, "unidad", "frutas"), ingrediente("Copos de avena", 25, "g", "cereales y legumbres"), ingrediente("Leche", 100, "ml", "lácteos o alternativas")], ["Tritura todos los ingredientes hasta que no queden grumos.", "Añade agua si quieres una textura más ligera."], "No es imprescindible usar un batido: también puedes elegir una comida completa.", ["rendimiento","ganar-musculo"]),
+      receta("yogur-miel", "Yogur con avena y miel", "post-entreno", ["vegetariana","mediterranea"], ["lactosa"], 330, 17, 51, 7, 5, "economico", [ingrediente("Yogur natural", 150, "g", "lácteos o alternativas"), ingrediente("Copos de avena", 35, "g", "cereales y legumbres"), ingrediente("Miel", 8, "g", "despensa"), ingrediente("Fresas", 60, "g", "frutas")], ["Lava las fresas y córtalas.", "Mezcla yogur y avena, añade fruta y termina con miel."], "Revisa etiquetas; utiliza yogur sin lactosa si procede.", ["rendimiento","mantenimiento"]),
+      receta("datiles-nueces", "Dátiles y nueces", "pre-entreno", ["vegana","vegetariana","sin-gluten","sin-lactosa"], ["frutos secos"], 230, 4, 33, 10, 2, "medio", [ingrediente("Dátiles", 30, "g", "frutas"), ingrediente("Nueces", 12, "g", "grasas saludables")], ["Sirve los dátiles con las nueces en una porción pequeña.", "Ajusta la cantidad a tu apetito y a lo que te siente bien."], "Las nueces son alérgeno; sustituye solo si conoces una alternativa segura.", ["rendimiento"]),
+      receta("tortilla-espinacas", "Tortilla de espinacas", "cena", ["vegetariana","sin-gluten","sin-lactosa"], ["huevo"], 330, 23, 12, 21, 15, "economico", [ingrediente("Huevos", 2, "unidades", "proteínas"), ingrediente("Espinacas", 70, "g", "verduras"), ingrediente("Cebolla", 30, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Saltea la cebolla y las espinacas hasta que se ablanden.", "Bate los huevos, vierte en la sartén y cuaja a fuego medio.", "Dobla la tortilla cuando esté cocinada por debajo."], "Cocina completamente el huevo si es necesario por seguridad alimentaria.", ["perder-grasa","mantenimiento","definicion"]),
+      receta("ensalada-quinoa", "Ensalada de quinoa y pepino", "cena", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 400, 15, 56, 14, 25, "medio", [ingrediente("Quinoa", 55, "g", "cereales y legumbres"), ingrediente("Pepino", 80, "g", "verduras"), ingrediente("Tomate", 80, "g", "verduras"), ingrediente("Garbanzos cocidos", 70, "g", "cereales y legumbres"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece la quinoa y enfríala ligeramente.", "Corta el pepino y el tomate y aclara los garbanzos.", "Mezcla y aliña con aceite, limón y hierbas."], "Guarda sin aliñar hasta 24 horas para mantener mejor la textura.", ["salud","mantenimiento","vegano"]),
+      receta("sardinas-tostada", "Tostada de sardinas y tomate", "comida", ["mediterranea","sin-lactosa"], ["pescado","gluten"], 420, 27, 42, 15, 10, "economico", [ingrediente("Pan integral", 60, "g", "cereales y legumbres"), ingrediente("Sardinas", 70, "g", "proteínas"), ingrediente("Tomate", 80, "g", "verduras"), ingrediente("Aceite de oliva", 3, "ml", "grasas saludables")], ["Tuesta el pan y ralla el tomate.", "Añade el tomate y las sardinas escurridas.", "Termina con aceite de oliva."], "Revisa el etiquetado del pan y de las conservas.", ["salud","mantenimiento"]),
+      receta("patata-huevo", "Patata cocida con huevo y judías", "comida", ["vegetariana","sin-gluten","sin-lactosa"], ["huevo"], 430, 22, 58, 12, 30, "economico", [ingrediente("Patata", 180, "g", "verduras"), ingrediente("Huevo", 1, "unidad", "proteínas"), ingrediente("Judías verdes", 100, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece patata, huevo y judías por separado hasta que estén hechos.", "Deja templar, corta y sirve con aceite de oliva."], "Puedes usar verdura congelada; cocina siguiendo las instrucciones del envase.", ["mantenimiento","perder-grasa"]),
+      receta("sopa-garbanzos", "Sopa rápida de garbanzos", "cena", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 380, 18, 58, 9, 20, "economico", [ingrediente("Garbanzos cocidos", 140, "g", "cereales y legumbres"), ingrediente("Zanahoria", 60, "g", "verduras"), ingrediente("Espinacas", 40, "g", "verduras"), ingrediente("Caldo de verduras", 250, "ml", "despensa"), ingrediente("Aceite de oliva", 4, "ml", "grasas saludables")], ["Calienta el aceite y cocina la zanahoria cortada 4 minutos.", "Añade caldo y garbanzos; cuece 10 minutos.", "Incorpora espinacas y cocina 2 minutos más."], "Comprueba que el caldo sea adecuado para tus restricciones dietéticas.", ["salud","mantenimiento","vegano"]),
+      receta("bol-pavo-quinoa", "Bowl de pavo y quinoa", "comida", ["alta-proteina","sin-gluten","sin-lactosa"], [], 520, 42, 58, 13, 25, "medio", [ingrediente("Pechuga de pavo", 140, "g", "proteínas"), ingrediente("Quinoa", 60, "g", "cereales y legumbres"), ingrediente("Espinacas", 40, "g", "verduras"), ingrediente("Tomate", 70, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece la quinoa siguiendo el envase.", "Cocina el pavo por completo en una sartén.", "Sirve con espinacas y tomate lavados y aliña."], "Las necesidades sin gluten requieren evitar contaminación cruzada y revisar etiquetas.", ["definicion","ganar-musculo","rendimiento"]),
+      receta("tofu-curry", "Curry suave de tofu y verduras", "cena", ["vegana","vegetariana","sin-lactosa"], ["soja"], 440, 24, 39, 22, 25, "medio", [ingrediente("Tofu firme", 140, "g", "proteínas"), ingrediente("Leche de coco", 60, "ml", "lácteos o alternativas"), ingrediente("Coliflor", 100, "g", "verduras"), ingrediente("Tomate triturado", 80, "g", "verduras"), ingrediente("Arroz", 35, "g", "cereales y legumbres")], ["Cuece el arroz según el envase.", "Dora el tofu y añade coliflor y tomate.", "Agrega leche de coco y especias suaves; cocina 12–15 minutos hasta que la coliflor esté tierna."], "Revisa la mezcla de especias si necesitas evitar gluten.", ["vegano","mantenimiento","ganar-musculo"]),
+      receta("tortilla-patata-ligera", "Tortilla de patata y calabacín", "cena", ["vegetariana","sin-gluten","sin-lactosa"], ["huevo"], 390, 20, 43, 16, 30, "economico", [ingrediente("Patata", 120, "g", "verduras"), ingrediente("Calabacín", 100, "g", "verduras"), ingrediente("Huevos", 2, "unidades", "proteínas"), ingrediente("Aceite de oliva", 6, "ml", "grasas saludables")], ["Cuece la patata en dados hasta que esté tierna y saltea el calabacín.", "Bate los huevos y mezcla con las verduras.", "Cuaja en sartén a fuego bajo por ambos lados hasta que el centro esté hecho."], "Usa un plato para dar la vuelta con cuidado.", ["mantenimiento","perder-grasa"]),
+      receta("ensalada-pollo", "Ensalada de pollo y aguacate", "comida", ["alta-proteina","sin-gluten","sin-lactosa"], [], 460, 39, 25, 23, 18, "medio", [ingrediente("Pechuga de pollo", 120, "g", "proteínas"), ingrediente("Lechuga", 70, "g", "verduras"), ingrediente("Aguacate", 40, "g", "grasas saludables"), ingrediente("Tomate", 70, "g", "verduras"), ingrediente("Aceite de oliva", 4, "ml", "grasas saludables")], ["Cocina el pollo a la plancha hasta que esté completamente hecho.", "Lava y corta las verduras y el aguacate.", "Sirve con el pollo templado y aliña."], "Lleva el aliño aparte si preparas la ensalada con antelación.", ["perder-grasa","definicion"]),
+      receta("pasta-garbanzos", "Pasta con garbanzos y espinacas", "comida", ["vegana","vegetariana","sin-lactosa"], ["gluten"], 530, 25, 82, 11, 25, "economico", [ingrediente("Pasta", 65, "g", "cereales y legumbres"), ingrediente("Garbanzos cocidos", 80, "g", "cereales y legumbres"), ingrediente("Espinacas", 50, "g", "verduras"), ingrediente("Tomate triturado", 100, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Cuece la pasta siguiendo el envase.", "Calienta tomate y garbanzos en una sartén durante 8 minutos.", "Añade espinacas hasta que se ablanden y mezcla con la pasta."], "Elige pasta certificada sin gluten si es necesario y evita contaminación cruzada.", ["vegano","ganar-musculo","rendimiento"]),
+      receta("manzana-canela", "Manzana asada con canela", "snack", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 150, 1, 34, 1, 20, "economico", [ingrediente("Manzana", 180, "g", "frutas"), ingrediente("Canela", 1, "g", "despensa"), ingrediente("Agua", 15, "ml", "despensa")], ["Precalienta el horno a 190 °C.", "Retira el corazón de la manzana y colócala en una fuente con un poco de agua.", "Hornea 15–20 minutos hasta que esté tierna y añade canela."], "Puedes cocinarla en microondas en un recipiente apto, vigilando el tiempo.", ["perder-grasa","salud","mantenimiento"]),
+      receta("galletas-avena", "Avena horneada con manzana", "desayuno", ["vegana","vegetariana","sin-lactosa"], ["gluten"], 410, 13, 67, 11, 35, "economico", [ingrediente("Copos de avena", 50, "g", "cereales y legumbres"), ingrediente("Manzana", 80, "g", "frutas"), ingrediente("Bebida de soja", 100, "ml", "lácteos o alternativas"), ingrediente("Crema de cacahuete", 8, "g", "grasas saludables"), ingrediente("Canela", 1, "g", "despensa")], ["Precalienta el horno a 180 °C.", "Mezcla avena, manzana rallada, bebida, crema y canela.", "Hornea en un recipiente pequeño durante 25 minutos."], "Usa avena certificada sin gluten solo si es adecuada para tu caso.", ["rendimiento","ganar-musculo"]),
+      receta("ensalada-alubias", "Ensalada de alubias y pimiento", "comida", ["vegana","vegetariana","sin-gluten","sin-lactosa"], [], 450, 23, 62, 12, 12, "economico", [ingrediente("Alubias cocidas", 160, "g", "cereales y legumbres"), ingrediente("Pimiento", 70, "g", "verduras"), ingrediente("Tomate", 80, "g", "verduras"), ingrediente("Cebolla", 25, "g", "verduras"), ingrediente("Aceite de oliva", 5, "ml", "grasas saludables")], ["Aclara y escurre las alubias.", "Corta las verduras y mézclalas con las alubias.", "Aliña con aceite, vinagre y hierbas."], "Refrigera y consúmela en 24 horas.", ["salud","vegano","mantenimiento"])
+    ];
+
+    const planes = [
+      { id:"deficit-med", objetivo:"perder-grasa", objetivoNombre:"Perder grasa", dieta:"mediterranea", dietaNombre:"Mediterránea", titulo:"Mediterráneo flexible", descripcion:"Propuesta variada con verduras, legumbres, pescado y un déficit moderado como referencia.", kcal:"1.700–1.900", macros:"Proteína 25% · Hidratos 45% · Grasas 30%", paraQuien:"Para quien busca ideas de comidas equilibradas con alimentos habituales. El rango energético no es una pauta personal.", recetas:["avena-fruta","pollo-arroz","hummus-bastones","merluza-plancha","frutos-fruta"] },
+      { id:"deficit-proteina", objetivo:"perder-grasa", objetivoNombre:"Perder grasa", dieta:"alta-proteina", dietaNombre:"Alta en proteína", titulo:"Saciedad y proteína", descripcion:"Comidas sencillas que incluyen fuentes de proteína y verduras, sin eliminar grupos de alimentos.", kcal:"2.100–2.300", macros:"Proteína 30% · Hidratos 40% · Grasas 30%", paraQuien:"Para personas que prefieren priorizar proteína; consulta si tienes una condición renal u otra indicación clínica.", recetas:["tortitas-avena","pavo-boniato","requeson-fruta","ensalada-pollo","pavo-calabacin","frutos-fruta"] },
+      { id:"deficit-lowcarb", objetivo:"perder-grasa", objetivoNombre:"Perder grasa", dieta:"baja-carbohidratos", dietaNombre:"Baja en carbohidratos", titulo:"Verduras y grasas saludables", descripcion:"Una opción moderada en hidratos, con vegetales, aceite de oliva y proteína variada.", kcal:"1.800–2.000", macros:"Proteína 30% · Hidratos 25% · Grasas 45%", paraQuien:"Para quien disfruta de comidas con menos hidratos; no es una dieta terapéutica y no elimina verduras o legumbres.", recetas:["tortilla-ensalada","ensalada-pollo","pavo-calabacin","merluza-plancha","frutos-fruta","tortilla-espinacas"] },
+      { id:"volumen-limpio", objetivo:"ganar-musculo", objetivoNombre:"Ganar músculo", dieta:"todas", dietaNombre:"Sin restricciones", titulo:"Volumen equilibrado", descripcion:"Ejemplo energético de 2.800–3.200 kcal con varias comidas, proteína y carbohidratos.", kcal:"2.800–3.200", macros:"Proteína 25% · Hidratos 50% · Grasas 25%", paraQuien:"Para adultos activos que pueden necesitar más energía; ajusta raciones a tu apetito, entrenamiento y evolución.", recetas:["batido-avena","pollo-arroz","yogur-miel","pasta-atun","arroz-pollo","batido-recuperacion"] },
+      { id:"volumen-economico", objetivo:"ganar-musculo", objetivoNombre:"Ganar músculo", dieta:"alta-proteina", dietaNombre:"Alta en proteína", titulo:"Proteína práctica y económica", descripcion:"Combina huevos, legumbres, pollo, arroz y lácteos según tolerancia y presupuesto.", kcal:"2.700–3.000", macros:"Proteína 28% · Hidratos 47% · Grasas 25%", paraQuien:"Para quien busca platos sencillos y asequibles. No es necesario usar suplementos proteicos.", recetas:["tortitas-avena","pollo-arroz","lentejas","tostada-pavo","arroz-pollo","batido-recuperacion"] },
+      { id:"volumen-vegetariano", objetivo:"ganar-musculo", objetivoNombre:"Ganar músculo", dieta:"vegetariana", dietaNombre:"Vegetariana", titulo:"Volumen vegetariano", descripcion:"Avena, huevos, yogur, tofu y legumbres aportan variedad en una propuesta sin carne ni pescado.", kcal:"2.400–2.700", macros:"Proteína 25% · Hidratos 50% · Grasas 25%", paraQuien:"Para personas vegetarianas; comprueba que las alternativas aporten proteína suficiente para tus necesidades.", recetas:["tortitas-avena","tofu-revuelto","pasta-lentejas","yogur-frutos","tofu-arroz","batido-recuperacion"] },
+      { id:"definicion-prote", objetivo:"definicion", objetivoNombre:"Definición", dieta:"alta-proteina", dietaNombre:"Alta en proteína", titulo:"Definición sin extremos", descripcion:"Comidas fáciles y proteína distribuida con una propuesta cercana al mantenimiento o a un déficit pequeño.", kcal:"2.000–2.300", macros:"Proteína 30% · Hidratos 40% · Grasas 30%", paraQuien:"Para quien busca organizar comidas durante una etapa de definición, evitando recortes agresivos.", recetas:["tortitas-avena","ensalada-pollo","requeson-fruta","pavo-calabacin","merluza-plancha","batido-proteina"] },
+      { id:"mantenimiento-med", objetivo:"mantenimiento", objetivoNombre:"Mantenimiento", dieta:"mediterranea", dietaNombre:"Mediterránea", titulo:"Mediterráneo de diario", descripcion:"Un día variado con legumbres, cereales, fruta, verduras y pescado.", kcal:"2.000–2.400", macros:"Proteína 20% · Hidratos 50% · Grasas 30%", paraQuien:"Para adultos que quieren ideas generales para el día a día; ajusta cantidades a tu hambre y contexto.", recetas:["avena-fruta","garbanzos-ensalada","frutos-fruta","salmon-patata","tortilla-espinacas","yogur-miel"] },
+      { id:"rendimiento", objetivo:"rendimiento", objetivoNombre:"Rendimiento deportivo", dieta:"todas", dietaNombre:"Sin restricciones", titulo:"Energía para resistencia", descripcion:"Incluye fuentes de hidratos antes y después de la actividad y comidas completas de recuperación.", kcal:"2.400–3.000", macros:"Proteína 20% · Hidratos 55% · Grasas 25%", paraQuien:"Para personas activas; las necesidades dependen del deporte, duración, clima y calendario.", recetas:["batido-avena","platano-cacahuete","arroz-pollo","pasta-atun","batido-recuperacion","yogur-miel"] },
+      { id:"vegano-completo", objetivo:"mantenimiento", objetivoNombre:"Mantenimiento", dieta:"vegana", dietaNombre:"Vegana", titulo:"Día vegano completo", descripcion:"Legumbres, soja, semillas, cereales y verduras con notas para nutrientes clave.", kcal:"2.000–2.400", macros:"Proteína 20% · Hidratos 50% · Grasas 30%", paraQuien:"Para adultos veganos. La vitamina B12 requiere suplementación fiable; valora hierro, calcio y omega-3 con un profesional.", recetas:["tofu-revuelto","lentejas","hummus-bastones","tofu-arroz","wok-tofu","pudin-chia"] },
+      { id:"sin-gluten", objetivo:"salud", objetivoNombre:"Salud y energía", dieta:"sin-gluten", dietaNombre:"Sin gluten", titulo:"Equilibrado sin gluten", descripcion:"Una selección naturalmente libre de gluten según ingredientes: revisa certificaciones y contaminación cruzada.", kcal:"2.400–2.600", macros:"Proteína 22% · Hidratos 48% · Grasas 30%", paraQuien:"Para personas que deben evitar gluten; en celiaquía es esencial revisar etiquetas y prevenir contaminación cruzada.", recetas:["yogur-frutos","salmon-patata","garbanzos-ensalada","merluza-plancha","tofu-arroz","frutos-fruta"] },
+      { id:"sin-lactosa", objetivo:"salud", objetivoNombre:"Salud y energía", dieta:"sin-lactosa", dietaNombre:"Sin lactosa", titulo:"Alternativas sin lactosa", descripcion:"Platos sin lácteos o adaptables con alternativas etiquetadas; la tolerancia individual puede variar.", kcal:"2.400–2.700", macros:"Proteína 22% · Hidratos 48% · Grasas 30%", paraQuien:"Para personas con intolerancia a lactosa; una alergia a la proteína de leche requiere evitarla de otra forma.", recetas:["avena-fruta","pollo-arroz","lentejas","tofu-arroz","merluza-plancha","pudin-chia"] },
+      { id:"salud-energia", objetivo:"salud", objetivoNombre:"Salud y energía", dieta:"mediterranea", dietaNombre:"Mediterránea", titulo:"Vegetales, pescado y legumbres", descripcion:"Un patrón flexible con verduras, legumbres, frutos secos y pescado azul, sin prometer efectos médicos.", kcal:"2.300–2.500", macros:"Proteína 20% · Hidratos 50% · Grasas 30%", paraQuien:"Para adultos que buscan variedad general; no es una dieta antiinflamatoria terapéutica ni sustituye tratamiento.", recetas:["yogur-frutos","lentejas","frutos-fruta","salmon-patata","ensalada-quinoa","sopa-garbanzos"] }
+    ];
+
+    const objetivos = {
+      "perder-grasa": "Perder grasa", "ganar-musculo": "Ganar músculo", definicion: "Definición",
+      mantenimiento: "Mantenimiento", rendimiento: "Rendimiento deportivo", salud: "Salud y energía"
+    };
+    const dietasNombres = {
+      mediterranea: "Mediterránea", "alta-proteina": "Alta en proteína", "baja-carbohidratos": "Baja en carbohidratos",
+      vegetariana: "Vegetariana", vegana: "Vegana", "sin-gluten": "Sin gluten", "sin-lactosa": "Sin lactosa", todas: "Sin restricciones"
+    };
+    const porId = new Map(recetas.map(item => [item.id, item]));
+    const dietasAdicionales = {
+      "tortitas-avena": ["vegetariana"],
+      "lentejas": ["mediterranea"],
+      "tofu-arroz": ["sin-gluten"],
+      "merluza-plancha": ["baja-carbohidratos", "alta-proteina"],
+      "pavo-calabacin": ["mediterranea"],
+      "hummus-bastones": ["mediterranea"],
+      "requeson-fruta": ["alta-proteina"],
+      "frutos-fruta": ["mediterranea", "baja-carbohidratos"],
+      "tortilla-ensalada": ["mediterranea", "baja-carbohidratos"],
+      "ensalada-pollo": ["baja-carbohidratos"],
+      "tortilla-espinacas": ["mediterranea", "baja-carbohidratos"],
+      "ensalada-quinoa": ["mediterranea"],
+      "sopa-garbanzos": ["mediterranea"]
+    };
+    Object.entries(dietasAdicionales).forEach(([id, compatibles]) => {
+      const item = porId.get(id);
+      if (item) item.dietas = [...new Set([...item.dietas, ...compatibles])];
+    });
+    const rejillaPlanes = document.getElementById("rejilla-planes");
+    const rejillaRecetas = document.getElementById("rejilla-recetas");
+    const dialogo = document.getElementById("detalle-dialogo");
+    let planAbierto = null;
+    let recetaAbierta = null;
+    let miPlanId = null;
+    let modoDialogo = "plan";
+    let filtro = { objetivo: "todos", dieta: "todas", tiempo: "todos", presupuesto: "todos", momento: "todos" };
+
+    const urlFoto = (id, width = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=80`;
+    const rangoTiempo = tiempo => tiempo < 15 ? "rapido" : tiempo <= 30 ? "medio" : "largo";
+    const escapeHtml = texto => String(texto).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+    const botonesFiltro = (grupo, atributo, clave) => {
+      document.querySelectorAll(`#filtro-${grupo} [${atributo}]`).forEach(boton => {
+        boton.addEventListener("click", () => {
+          document.querySelectorAll(`#filtro-${grupo} [${atributo}]`).forEach(opcion => opcion.setAttribute("aria-pressed", String(opcion === boton)));
+          filtro[clave] = boton.dataset[clave];
+          renderizar();
+        });
+      });
+    };
+    botonesFiltro("objetivo", "data-objetivo", "objetivo");
+    botonesFiltro("dieta", "data-dieta", "dieta");
+
+    function crearTarjetaPlan(plan) {
+      const card = document.createElement("article");
+      card.className = "tarjeta";
+      card.dataset.plan = plan.id;
+      const imagen = urlFoto(plan.id === "rendimiento" ? "photo-1538805060514-97d9cc17730c" : "photo-1490645935967-10de6ba17061");
+      card.innerHTML = `<img class="tarjeta-imagen" src="${imagen}" loading="lazy" alt="Ingredientes frescos para el plan ${escapeHtml(plan.titulo)}">
+        <div class="tarjeta-contenido"><div class="etiquetas"><span class="etiqueta">${escapeHtml(plan.objetivoNombre)}</span><span class="etiqueta">${escapeHtml(plan.dietaNombre)}</span>${miPlanId === plan.id ? '<span class="insignia">Mi plan</span>' : ""}</div>
+        <h3>${escapeHtml(plan.titulo)}</h3><p>${escapeHtml(plan.descripcion)}</p>
+        <div class="datos-tarjeta"><span><strong>≈</strong> ${escapeHtml(plan.kcal)} kcal/día</span><span><strong>Comidas:</strong> ${plan.recetas.length}</span></div>
+        <div class="macros">${escapeHtml(plan.macros)}</div><button class="boton-principal" type="button" data-ver-plan="${plan.id}">Ver plan completo</button></div>`;
+      return card;
+    }
+
+    function crearTarjetaReceta(item) {
+      const card = document.createElement("article");
+      card.className = "tarjeta";
+      card.dataset.receta = item.id;
+      card.innerHTML = `<img class="tarjeta-imagen" src="${urlFoto("photo-1490645935967-10de6ba17061", 720)}" loading="lazy" alt="Comida casera para la receta ${escapeHtml(item.nombre)}">
+        <div class="tarjeta-contenido"><div class="etiquetas"><span class="etiqueta">${escapeHtml(item.momento)}</span>${item.dietas.slice(0, 2).map(dieta => `<span class="etiqueta">${escapeHtml(dietasNombres[dieta] || dieta)}</span>`).join("")}</div>
+        <h3>${escapeHtml(item.nombre)}</h3><p>${item.calorias} kcal aprox. · ${item.tiempo} min · ${escapeHtml(item.dificultad)}</p>
+        <div class="macros"><span>Proteína ${item.proteina} g</span><span>Hidratos ${item.hidratos} g</span><span>Grasas ${item.grasas} g</span></div>
+        <p class="alergenos">Alérgenos: ${item.alergenos.length ? escapeHtml(item.alergenos.join(", ")) : "ninguno de declaración obligatoria en ingredientes"}</p>
+        <button class="boton-principal" type="button" data-ver-receta="${item.id}">Ver receta</button></div>`;
+      return card;
+    }
+
+    function planCoincide(plan) {
+      const items = plan.recetas.map(id => porId.get(id)).filter(Boolean);
+      const objetivoOk = filtro.objetivo === "todos" || plan.objetivo === filtro.objetivo;
+      const dietaOk = filtro.dieta === "todas" || plan.dieta === filtro.dieta;
+      const comidaCoincide = items.some(item =>
+        (filtro.dieta === "todas" || item.dietas.includes(filtro.dieta)) &&
+        (filtro.momento === "todos" || item.momento === filtro.momento) &&
+        (filtro.tiempo === "todos" || rangoTiempo(item.tiempo) === filtro.tiempo) &&
+        (filtro.presupuesto === "todos" || item.presupuesto === filtro.presupuesto)
+      );
+      return objetivoOk && dietaOk && comidaCoincide;
+    }
+    function recetaCoincide(item) {
+      return (filtro.objetivo === "todos" || item.objetivos.includes(filtro.objetivo) || planes.some(plan => plan.objetivo === filtro.objetivo && plan.recetas.includes(item.id))) &&
+        (filtro.dieta === "todas" || item.dietas.includes(filtro.dieta)) &&
+        (filtro.momento === "todos" || item.momento === filtro.momento) &&
+        (filtro.tiempo === "todos" || rangoTiempo(item.tiempo) === filtro.tiempo) &&
+        (filtro.presupuesto === "todos" || item.presupuesto === filtro.presupuesto);
+    }
+    function renderizar() {
+      rejillaPlanes.replaceChildren();
+      rejillaRecetas.replaceChildren();
+      let totalPlanes = 0, totalRecetas = 0;
+      planes.forEach(plan => {
+        if (planCoincide(plan)) { rejillaPlanes.append(crearTarjetaPlan(plan)); totalPlanes++; }
+      });
+      recetas.forEach(item => {
+        if (recetaCoincide(item)) { rejillaRecetas.append(crearTarjetaReceta(item)); totalRecetas++; }
+      });
+      document.getElementById("sin-planes").classList.toggle("visible", totalPlanes === 0);
+      document.getElementById("sin-recetas").classList.toggle("visible", totalRecetas === 0);
+    }
+
+    ["tiempo", "presupuesto", "momento"].forEach(clave => {
+      const selector = document.getElementById(`filtro-${clave}`);
+      selector.addEventListener("change", () => { filtro[clave] = selector.value; renderizar(); });
+    });
+    document.querySelectorAll(".quitar-filtros").forEach(boton => boton.addEventListener("click", () => {
+      filtro = { objetivo: "todos", dieta: "todas", tiempo: "todos", presupuesto: "todos", momento: "todos" };
+      document.querySelectorAll("#filtro-objetivo button, #filtro-dieta button").forEach(btn =>
+        btn.setAttribute("aria-pressed", String(btn.dataset.objetivo === "todos" || btn.dataset.dieta === "todas")));
+      ["tiempo", "presupuesto", "momento"].forEach(clave => { document.getElementById(`filtro-${clave}`).value = "todos"; });
+      renderizar();
+    }));
+
+    function markupComida(item, indice) {
+      const ingredientes = item.ingredientes.map((ing, index) => `<li data-index="${index}" data-cantidad="${ing.cantidad}" data-unidad="${escapeHtml(ing.unidad)}">${escapeHtml(ing.nombre)}: <span>${ing.cantidad} ${escapeHtml(ing.unidad)}</span></li>`).join("");
+      return `<section class="acordeon-comida"><button type="button" aria-expanded="false" aria-controls="comida-${indice}" id="boton-comida-${indice}"><span>${escapeHtml(item.momento)} · ${escapeHtml(item.nombre)}</span><span aria-hidden="true">+</span></button>
+        <div class="comida-contenido" id="comida-${indice}" role="region" aria-labelledby="boton-comida-${indice}" hidden>
+          <p>${item.calorias} kcal · Proteína ${item.proteina} g · Hidratos ${item.hidratos} g · Grasas ${item.grasas} g por ración.</p>
+          <p>Preparación: ${item.tiempo} min · Dificultad: ${escapeHtml(item.dificultad)} · Raciones base: ${item.raciones}</p>
+          <p class="alergenos">Alérgenos: ${item.alergenos.length ? escapeHtml(item.alergenos.join(", ")) : "ninguno de declaración obligatoria en ingredientes"}. Si necesitas evitar gluten o lactosa, revisa las etiquetas y la contaminación cruzada.</p>
+          <label class="raciones-control">Raciones <select aria-label="Número de raciones"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <h3>Alimentos e ingredientes</h3><ul class="ingredientes">${ingredientes}</ul>
+          <h3>Preparación</h3><ol class="pasos">${item.pasos.map(paso => `<li>${escapeHtml(paso)}</li>`).join("")}</ol>
+          <p class="consejo-receta"><strong>Consejo:</strong> ${escapeHtml(item.consejo)}</p>
+        </div></section>`;
+    }
+
+    function abrirDetallePlan(plan) {
+      planAbierto = plan;
+      recetaAbierta = null;
+      modoDialogo = "plan";
+      document.getElementById("detalle-categoria").textContent = `${plan.objetivoNombre} · ${plan.dietaNombre}`;
+      document.getElementById("detalle-titulo").textContent = plan.titulo;
+      const contenido = document.getElementById("detalle-contenido");
+      contenido.innerHTML = `<p class="resumen-plan"><strong>Para quién:</strong> ${escapeHtml(plan.paraQuien)}<br><strong>Objetivo:</strong> ${escapeHtml(plan.objetivoNombre)} · ${escapeHtml(plan.kcal)} kcal/día orientativas.<br><strong>Macros orientativos:</strong> ${escapeHtml(plan.macros)}</p>
+        <h3>Día tipo · abre cada comida</h3>${plan.recetas.map((id, i) => markupComida(porId.get(id), `${plan.id}-${i}`)).join("")}
+        <div class="lista-compra" id="lista-compra" hidden></div>
+        <div class="acciones-modal"><button class="boton-principal" type="button" id="boton-compra">Ver lista de la compra</button><button class="boton-principal" type="button" id="imprimir-detalle">Imprimir / guardar plan</button><button class="boton-principal" type="button" id="marcar-plan" aria-pressed="${miPlanId === plan.id}">${miPlanId === plan.id ? "✓ Mi plan" : "Marcar como mi plan"}</button></div>`;
+      conectarAcordeones(contenido);
+      contenido.querySelectorAll(".raciones-control select").forEach(select => select.addEventListener("change", () => escalarIngredientes(select)));
+      document.getElementById("boton-compra").addEventListener("click", () => mostrarCompra(plan));
+      document.getElementById("imprimir-detalle").addEventListener("click", () => window.print());
+      document.getElementById("marcar-plan").addEventListener("click", () => {
+        miPlanId = plan.id;
+        abrirDetallePlan(plan);
+      });
+      dialogo.showModal();
+    }
+
+    function abrirDetalleReceta(item) {
+      planAbierto = null;
+      recetaAbierta = item;
+      modoDialogo = "receta";
+      document.getElementById("detalle-categoria").textContent = `${item.momento} · ${item.tiempo} min · ${dietasNombres[item.dietas[0]] || item.dietas[0]}`;
+      document.getElementById("detalle-titulo").textContent = item.nombre;
+      const contenido = document.getElementById("detalle-contenido");
+      contenido.innerHTML = `<p class="resumen-plan">${item.calorias} kcal aprox. · Proteína ${item.proteina} g · Hidratos ${item.hidratos} g · Grasas ${item.grasas} g.<br><strong>Alérgenos:</strong> ${item.alergenos.length ? escapeHtml(item.alergenos.join(", ")) : "ninguno de declaración obligatoria en ingredientes"}. Revisa etiquetas según tus necesidades.</p>
+        ${markupComida(item, "receta-suelta")}<div class="acciones-modal"><button class="boton-principal" type="button" id="imprimir-detalle">Imprimir / guardar receta</button></div>`;
+      conectarAcordeones(contenido);
+      const botonAcordeon = contenido.querySelector(".acordeon-comida > button");
+      botonAcordeon.click();
+      contenido.querySelector(".raciones-control select").addEventListener("change", event => escalarIngredientes(event.target));
+      document.getElementById("imprimir-detalle").addEventListener("click", () => window.print());
+      dialogo.showModal();
+    }
+
+    function conectarAcordeones(contenedor) {
+      contenedor.querySelectorAll(".acordeon-comida > button").forEach(boton => boton.addEventListener("click", () => {
+        const abierto = boton.getAttribute("aria-expanded") === "true";
+        boton.setAttribute("aria-expanded", String(!abierto));
+        contenedor.querySelector(`#${CSS.escape(boton.getAttribute("aria-controls"))}`).hidden = abierto;
+        boton.lastElementChild.textContent = abierto ? "+" : "−";
+      }));
+    }
+    function escalarIngredientes(select) {
+      const factor = Number(select.value);
+      select.closest(".comida-contenido").querySelectorAll(".ingredientes li").forEach(li => {
+        const cantidad = Number(li.dataset.cantidad) * factor;
+        const mostrado = Number.isInteger(cantidad) ? cantidad : Number(cantidad.toFixed(1));
+        li.querySelector("span").textContent = `${mostrado} ${li.dataset.unidad}`;
+      });
+    }
+
+    function mostrarCompra(plan) {
+      const agregados = new Map();
+      plan.recetas.forEach((id, indice) => {
+        const item = porId.get(id);
+        const raciones = Number(document.querySelectorAll("#detalle-contenido .raciones-control select")[indice]?.value || 1);
+        item.ingredientes.forEach(ing => {
+          const clave = `${ing.categoria}|${ing.nombre.toLocaleLowerCase("es")}|${ing.unidad}`;
+          if (!agregados.has(clave)) agregados.set(clave, { ...ing, total: 0 });
+          agregados.get(clave).total += ing.cantidad * raciones;
+        });
+      });
+      const grupos = new Map();
+      agregados.forEach((ing, clave) => {
+        if (!grupos.has(ing.categoria)) grupos.set(ing.categoria, []);
+        grupos.get(ing.categoria).push({ ...ing, clave });
+      });
+      const lista = document.getElementById("lista-compra");
+      lista.innerHTML = `<h3>Lista de la compra · cantidades según las raciones seleccionadas</h3>${[...grupos].map(([categoria, items]) =>
+        `<h4 class="categoria-compra">${escapeHtml(categoria)}</h4>${items.map(item => `<label><input type="checkbox" data-compra="${escapeHtml(item.clave)}"> ${escapeHtml(item.nombre)} — ${item.total} ${escapeHtml(item.unidad)}</label>`).join("")}`
+      ).join("")}<button class="boton-secundario" id="copiar-compra" type="button">Copiar lista</button>`;
+      lista.hidden = false;
+      lista.querySelector("#copiar-compra").addEventListener("click", async () => {
+        const texto = [...lista.querySelectorAll("h4, label")].map(el => el.tagName === "H4" ? `\n${el.textContent}` : `- ${el.textContent.trim()}`).join("\n");
+        try {
+          await navigator.clipboard.writeText(texto);
+          lista.querySelector("#copiar-compra").textContent = "Lista copiada";
+        } catch (error) {
+          const area = document.createElement("textarea");
+          area.value = texto;
+          area.setAttribute("aria-label", "Lista de la compra para copiar");
+          lista.append(area);
+          area.select();
+          lista.querySelector("#copiar-compra").textContent = "Selecciona y copia la lista";
+        }
+      });
+    }
+
+    document.addEventListener("click", event => {
+      const botonPlan = event.target.closest("[data-ver-plan]");
+      if (botonPlan) abrirDetallePlan(planes.find(plan => plan.id === botonPlan.dataset.verPlan));
+      const botonReceta = event.target.closest("[data-ver-receta]");
+      if (botonReceta) abrirDetalleReceta(porId.get(botonReceta.dataset.verReceta));
+    });
+    dialogo.querySelector(".detalle-cerrar").addEventListener("click", () => dialogo.close());
+    dialogo.addEventListener("click", event => { if (event.target === dialogo) dialogo.close(); });
+    dialogo.addEventListener("cancel", () => { planAbierto = null; recetaAbierta = null; });
+
+    const cuentaDialogo = document.getElementById("cuenta-dialogo");
+    const formularioCuenta = cuentaDialogo.querySelector("form");
+    document.querySelectorAll("[data-cuenta-vista]").forEach(boton => boton.addEventListener("click", () => {
+      const registro = boton.dataset.cuentaVista === "registro";
+      document.getElementById("cuenta-titulo").textContent = registro ? "Crear cuenta" : "Iniciar sesión";
+      formularioCuenta.querySelector('[type="submit"]').textContent = registro ? "Crear cuenta" : "Iniciar sesión";
+      const nombre = document.getElementById("campo-nombre");
+      nombre.hidden = !registro;
+      nombre.querySelector("input").required = registro;
+      formularioCuenta.reset();
+      cuentaDialogo.showModal();
+    }));
+    cuentaDialogo.querySelector(".cuenta-cerrar").addEventListener("click", () => cuentaDialogo.close());
+    cuentaDialogo.addEventListener("click", event => { if (event.target === cuentaDialogo) cuentaDialogo.close(); });
+    formularioCuenta.addEventListener("submit", event => {
+      event.preventDefault();
+      cuentaDialogo.querySelector(".cuenta-aviso").textContent = "No se ha enviado: todavía no hay un sistema de cuentas conectado.";
+    });
+
+    document.getElementById("form-calculadora").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const edad = Number(form.elements.edad.value);
+      const peso = Number(form.elements.peso.value);
+      const altura = Number(form.elements.altura.value);
+      const sexo = form.elements.sexo.value;
+      const actividad = Number(form.elements.actividad.value);
+      const objetivo = form.elements.objetivo.value;
+      const salida = document.getElementById("resultado-calculadora");
+      if (edad < 18 || edad > 100 || peso < 35 || peso > 250 || altura < 130 || altura > 220 || !sexo || !actividad || !objetivo) {
+        salida.textContent = "Revisa los datos: usa edad de 18–100 años, peso de 35–250 kg y altura de 130–220 cm.";
+        return;
+      }
+      const basal = (10 * peso) + (6.25 * altura) - (5 * edad) + (sexo === "hombre" ? 5 : -161);
+      const mantenimiento = basal * actividad;
+      const factor = objetivo === "deficit" ? .88 : objetivo === "superavit" ? 1.08 : 1;
+      const minimo = sexo === "mujer" ? 1400 : 1600;
+      const sugerencia = Math.max(minimo, Math.round(mantenimiento * factor / 50) * 50);
+      const proteinaMin = Math.round(peso * 1.2);
+      const proteinaMax = Math.round(peso * 1.6);
+      salida.textContent = `Estimación aproximada: mantenimiento ≈ ${Math.round(mantenimiento / 50) * 50} kcal/día; con el objetivo seleccionado, rango orientativo ${Math.max(minimo, sugerencia - 100)}–${sugerencia + 100} kcal/día. Proteína orientativa: ${proteinaMin}–${proteinaMax} g/día. No es una prescripción: busca asesoramiento profesional para ajustar necesidades individuales.`;
+    });
+
+    renderizar();
+  </script>
+</body>
+</html>

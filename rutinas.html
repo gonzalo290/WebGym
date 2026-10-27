@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Encuentra planes de entrenamiento según tus objetivos, nivel y días disponibles.">
+  <title>Rutinas | Fitness Sport</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --negro: #000;
+      --carbon: #161616;
+      --amarillo: #ffd60a;
+      --amarillo-claro: #ffe666;
+      --hueso: #f5f5f0;
+      --gris: #a3a3a3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      margin: 0;
+      background:
+        radial-gradient(900px 520px at 88% -4%, rgba(255, 214, 10, .2), transparent 62%),
+        radial-gradient(700px 520px at -8% 55%, rgba(255, 214, 10, .09), transparent 62%),
+        repeating-linear-gradient(135deg, rgba(255, 214, 10, .045) 0 2px, transparent 2px 26px),
+        var(--negro);
+      color: var(--hueso);
+      font: 18px "Barlow", Arial, sans-serif;
+    }
+
+    a:focus-visible, button:focus-visible, select:focus-visible {
+      outline: 3px solid var(--hueso);
+      outline-offset: 3px;
+    }
+
+    header {
+      position: relative;
+      padding: 56px 20px 34px;
+      text-align: center;
+    }
+
+    .cuenta-controles {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .cuenta-controles button {
+      padding: 9px 14px;
+      border: 1px solid var(--amarillo);
+      background: transparent;
+      color: var(--hueso);
+      font: 600 16px "Barlow", Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .cuenta-controles button:last-child { background: var(--amarillo); color: var(--negro); }
+    .cuenta-controles button:hover { background: var(--amarillo-claro); color: var(--negro); }
+
+    header h1 {
+      position: relative;
+      isolation: isolate;
+      display: inline-block;
+      margin: 0;
+      color: var(--amarillo);
+      font: 400 clamp(56px, 14vw, 150px)/.95 "Anton", Impact, sans-serif;
+      letter-spacing: .01em;
+    }
+
+    header h1::before {
+      position: absolute;
+      z-index: -1;
+      top: clamp(5px, .9vw, 12px);
+      left: clamp(5px, .9vw, 12px);
+      color: transparent;
+      content: attr(data-texto);
+      opacity: .55;
+      -webkit-text-stroke: 2px var(--amarillo);
+    }
+
+    header > p { margin: 20px auto 0; color: var(--gris); font-size: clamp(18px, 2.4vw, 22px); }
+
+    .ventanas {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 clamp(14px, 4vw, 56px);
+      padding: 0 12px;
+      border-top: 1px solid #262626;
+      border-bottom: 3px solid var(--amarillo);
+      background: rgba(0, 0, 0, .92);
+      backdrop-filter: blur(8px);
+    }
+
+    .ventanas a {
+      position: relative;
+      padding: 16px 4px;
+      color: var(--hueso);
+      font: 700 24px "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: .04em;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+
+    .ventanas a::after {
+      position: absolute;
+      right: 4px;
+      bottom: 9px;
+      left: 4px;
+      height: 3px;
+      background: var(--amarillo);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+
+    .ventanas a:hover, .ventanas a[aria-current="page"] { color: var(--amarillo); }
+    .ventanas a:hover::after, .ventanas a:focus-visible::after, .ventanas a[aria-current="page"]::after { transform: scaleX(1); }
+    main { flex: 1; }
+
+    .intro, .catalogo, .progreso, .consejo {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 44px clamp(16px, 4vw, 60px) 28px;
+    }
+
+    .intro h2, .catalogo h2, .progreso h2, .consejo h2 {
+      margin: 0 0 10px;
+      font: 400 clamp(34px, 5.5vw, 60px)/1.05 "Anton", Impact, sans-serif;
+    }
+
+    .intro p, .catalogo-intro, .progreso-intro { max-width: 68ch; margin: 0; color: var(--gris); }
+
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 22px 0;
+    }
+
+    .filtros button {
+      padding: 10px 17px;
+      border: 1px solid var(--amarillo);
+      background: transparent;
+      color: var(--hueso);
+      font: 700 17px "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: color .2s, background .2s;
+    }
+
+    .filtros button:hover, .filtros button[aria-pressed="true"] { background: var(--amarillo); color: var(--negro); }
+    .selectores-secundarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 30px; }
+
+    .selector-campo { display: grid; gap: 8px; }
+    .selector-campo label { color: var(--amarillo); font: 700 18px "Barlow Condensed", sans-serif; }
+    .selector-campo select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1px solid var(--amarillo);
+      border-radius: 0;
+      background: var(--carbon);
+      color: var(--hueso);
+      font: 500 16px "Barlow", sans-serif;
+    }
+
+    .rutinas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+    .tarjeta-rutina {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--carbon);
+      box-shadow: 8px 8px 0 var(--amarillo);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .tarjeta-rutina:hover { transform: translateY(-6px); box-shadow: 12px 14px 0 var(--amarillo); }
+
+    .rutina-imagen {
+      display: block;
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      filter: contrast(1.05) saturate(.9);
+    }
+
+    .tarjeta-contenido { display: flex; flex: 1; flex-direction: column; padding: 22px; }
+    .rutina-etiquetas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .etiqueta {
+      padding: 5px 9px;
+      border: 1px solid #555;
+      color: var(--amarillo);
+      font: 700 14px "Barlow Condensed", sans-serif;
+      letter-spacing: .04em;
+    }
+
+    .tarjeta-rutina h3 { margin: 0 0 8px; color: var(--hueso); font: 700 30px/1.05 "Barlow Condensed", sans-serif; }
+    .tarjeta-rutina .descripcion { margin: 0 0 18px; color: var(--gris); line-height: 1.45; }
+
+    .datos-rapidos {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: auto 0 18px;
+      padding: 14px 0;
+      border-top: 1px solid #383838;
+      border-bottom: 1px solid #383838;
+    }
+
+    .dato { display: grid; gap: 4px; min-width: 0; }
+    .dato span:first-child { color: var(--gris); font-size: 13px; }
+    .dato strong { color: var(--hueso); font-size: 15px; line-height: 1.25; }
+    .rutina-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .boton {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 1px solid var(--amarillo);
+      background: transparent;
+      color: var(--hueso);
+      font: 700 17px "Barlow Condensed", sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color .2s, background .2s, transform .2s;
+    }
+
+    .boton:hover, .boton-activo { background: var(--amarillo); color: var(--negro); }
+    .boton:hover { transform: translateY(-2px); }
+    .boton-principal { background: var(--amarillo); color: var(--negro); }
+    .boton-principal:hover { background: var(--amarillo-claro); }
+    .mi-rutina-insignia { color: var(--amarillo); font-size: 14px; font-weight: 700; }
+
+    .sin-resultados {
+      margin: 10px 0 0;
+      padding: 24px;
+      border: 1px dashed #555;
+      color: var(--gris);
+      text-align: center;
+    }
+
+    .sin-resultados[hidden] { display: none; }
+
+    .progreso-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+
+    .progreso-tarjeta {
+      padding: 20px;
+      border: 1px solid #333;
+      background: rgba(22, 22, 22, .86);
+      transition: border-color .2s, transform .2s;
+    }
+
+    .progreso-tarjeta:hover { transform: translateY(-4px); border-color: var(--amarillo); }
+    .progreso-numero { display: block; margin-bottom: 12px; color: var(--amarillo); font: 400 34px "Anton", Impact, sans-serif; }
+    .progreso-tarjeta h3 { margin: 0 0 8px; color: var(--amarillo); font: 700 23px "Barlow Condensed", sans-serif; }
+    .progreso-tarjeta p { margin: 0; color: var(--gris); font-size: 16px; line-height: 1.45; }
+
+    .consejo { margin-bottom: 42px; }
+    .consejo-contenido { padding: clamp(22px, 4vw, 36px); border-left: 5px solid var(--amarillo); background: var(--carbon); }
+    .consejo h2 { font-size: clamp(30px, 4vw, 44px); }
+    .consejo p { max-width: 75ch; margin: 0; color: var(--gris); line-height: 1.5; }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 36px;
+      padding: 24px 20px;
+      background: var(--amarillo);
+      color: var(--negro);
+      font: 700 20px "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: .03em;
+    }
+
+    footer p { margin: 0; }
+
+    dialog {
+      width: min(460px, calc(100% - 32px));
+      padding: 28px;
+      border: 1px solid var(--amarillo);
+      background: var(--carbon);
+      color: var(--hueso);
+      box-shadow: 8px 8px 0 var(--amarillo);
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, .82); backdrop-filter: blur(4px); }
+    .cuenta-dialogo[open] { animation: aparecer .2s ease-out both; }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .dialogo-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .dialogo-cabecera h2 { margin: 0; color: var(--amarillo); font: 700 27px "Barlow Condensed", sans-serif; }
+    .cuenta-cerrar, .detalle-cerrar { flex: 0 0 auto; width: 42px; height: 42px; border: 1px solid var(--amarillo); background: transparent; color: var(--hueso); font-size: 28px; line-height: 1; cursor: pointer; }
+    .cuenta-cerrar:hover, .detalle-cerrar:hover { background: var(--amarillo); color: var(--negro); }
+    .cuenta-formulario { display: grid; gap: 14px; }
+    .cuenta-formulario label { display: grid; gap: 6px; font-size: 16px; }
+    .cuenta-formulario input { width: 100%; padding: 11px; border: 1px solid var(--gris); background: var(--negro); color: var(--hueso); font: inherit; }
+    .cuenta-formulario [type="submit"] { padding: 12px; border: 0; background: var(--amarillo); color: var(--negro); font-weight: 700; cursor: pointer; }
+    .cuenta-aviso { margin: 18px 0 0; color: var(--gris); font-size: 14px; line-height: 1.4; }
+
+    .detalle-dialogo {
+      width: min(1040px, calc(100% - 28px));
+      max-width: none;
+      max-height: min(92vh, 1050px);
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--amarillo);
+      background: var(--carbon);
+      color: var(--hueso);
+      box-shadow: 12px 12px 0 var(--amarillo);
+    }
+
+    .detalle-dialogo::backdrop { background: rgba(0, 0, 0, .88); backdrop-filter: blur(5px); }
+    .detalle-cabecera { position: sticky; z-index: 3; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 20px 26px; border-bottom: 1px solid #383838; background: rgba(22, 22, 22, .97); }
+    .detalle-categoria { color: var(--amarillo); font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .detalle-cabecera h2 { margin: 3px 0 0; color: var(--hueso); font: 400 clamp(28px, 4vw, 42px)/1.05 "Anton", Impact, sans-serif; }
+    .detalle-resumen { margin: 0; padding: 22px 26px 4px; color: var(--gris); line-height: 1.5; }
+    .detalle-resumen strong { color: var(--hueso); }
+    .pestanas-dias { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 26px 0; }
+    .pestanas-dias button { padding: 9px 15px; border: 1px solid var(--amarillo); background: transparent; color: var(--hueso); font: 700 17px "Barlow Condensed", sans-serif; cursor: pointer; }
+    .pestanas-dias button[aria-selected="true"], .pestanas-dias button:hover { background: var(--amarillo); color: var(--negro); }
+    .detalle-dia { padding: 18px 26px 26px; }
+    .detalle-dia h3 { margin: 0 0 14px; color: var(--amarillo); font: 700 25px "Barlow Condensed", sans-serif; }
+
+    .tabla-contenedor { overflow-x: auto; }
+    .tabla-ejercicios { width: 100%; border-collapse: collapse; text-align: left; }
+    .tabla-ejercicios th, .tabla-ejercicios td { padding: 11px 12px; border-bottom: 1px solid #383838; vertical-align: top; }
+    .tabla-ejercicios th { background: #222; color: var(--amarillo); font: 700 16px "Barlow Condensed", sans-serif; }
+    .tabla-ejercicios td { color: var(--hueso); font-size: 16px; }
+    .tabla-ejercicios a { color: var(--hueso); text-decoration-color: var(--amarillo); text-underline-offset: 3px; }
+    .tabla-ejercicios a:hover { color: var(--amarillo); }
+    .bloques-dia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+    .bloque-dia { padding: 16px; border-left: 3px solid var(--amarillo); background: #101010; }
+    .bloque-dia h4 { margin: 0 0 7px; color: var(--amarillo); font: 700 19px "Barlow Condensed", sans-serif; }
+    .bloque-dia p { margin: 0; color: var(--gris); font-size: 15px; line-height: 1.45; }
+    .consejo-progresion { margin: 18px 26px 24px; padding: 16px; border: 1px solid #383838; color: var(--gris); font-size: 15px; line-height: 1.45; }
+    .consejo-progresion strong { color: var(--amarillo); }
+    .acciones-modal { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 26px 26px; }
+
+    @media (max-width: 800px) {
+      .progreso-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rutina-imagen { height: 200px; }
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 40px 16px 26px; }
+      .cuenta-controles { position: static; justify-content: center; margin-bottom: 18px; }
+      .ventanas a { padding: 13px 3px; font-size: 21px; }
+      .intro, .catalogo, .progreso, .consejo { padding: 32px 14px 20px; }
+      .filtros { gap: 8px; }
+      .filtros button { padding: 9px 13px; }
+      .selectores-secundarios { grid-template-columns: 1fr; gap: 12px; margin-bottom: 24px; }
+      .rutinas-grid { grid-template-columns: 1fr; gap: 18px; }
+      .rutina-imagen { height: 210px; }
+      .progreso-grid { grid-template-columns: 1fr; gap: 14px; }
+      .detalle-cabecera { padding: 17px 16px; }
+      .detalle-resumen { padding: 18px 16px 0; }
+      .pestanas-dias { padding: 16px 16px 0; }
+      .detalle-dia { padding: 16px; }
+      .tabla-ejercicios th, .tabla-ejercicios td { padding: 9px 8px; font-size: 14px; }
+      .bloques-dia { grid-template-columns: 1fr; }
+      .consejo-progresion { margin: 16px; }
+      .acciones-modal { padding: 0 16px 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+
+    @media print {
+      @page { margin: 14mm; }
+      body { display: block; min-height: 0; background: #fff !important; color: #000 !important; font-size: 11pt; }
+      body * { visibility: hidden !important; }
+      #detalle-rutina, #detalle-rutina * { visibility: visible !important; }
+      #detalle-rutina[open] { position: absolute; inset: 0; display: block; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; background: #fff !important; color: #000 !important; box-shadow: none; }
+      #detalle-rutina::backdrop { display: none; }
+      .detalle-cabecera { position: static; border-bottom: 2px solid #000; background: #fff !important; }
+      .detalle-cabecera h2, .detalle-categoria, .detalle-dia h3, .tabla-ejercicios th, .bloque-dia h4, .consejo-progresion strong { color: #000 !important; }
+      .pestanas-dias, .detalle-cerrar, .acciones-modal { display: none !important; }
+      .detalle-dia, .detalle-resumen, .consejo-progresion { padding-right: 0; padding-left: 0; color: #000 !important; }
+      .detalle-dia[hidden] { display: block !important; }
+      .tabla-ejercicios th { background: #eee !important; }
+      .tabla-ejercicios th, .tabla-ejercicios td, .tabla-ejercicios td a, .bloque-dia p, .detalle-resumen, .consejo-progresion { color: #000 !important; }
+      .tabla-ejercicios th, .tabla-ejercicios td, .bloque-dia, .consejo-progresion { border-color: #777 !important; }
+      .bloque-dia { background: #fff !important; break-inside: avoid; }
+      .detalle-dia { break-inside: avoid; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="cuenta-controles" aria-label="Acceso a la cuenta">
+      <button type="button" data-cuenta-vista="registro">Crear cuenta</button>
+      <button type="button" data-cuenta-vista="inicio">Iniciar sesión</button>
+    </div>
+    <h1 data-texto="Rutinas">Rutinas</h1>
+    <p>Elige tu objetivo y entrena con un plan claro</p>
+  </header>
+
+  <dialog class="cuenta-dialogo" id="cuenta-dialogo" aria-labelledby="cuenta-titulo">
+    <div class="dialogo-cabecera">
+      <h2 id="cuenta-titulo"></h2>
+      <button class="cuenta-cerrar" type="button" aria-label="Cerrar ventana">&times;</button>
+    </div>
+    <form class="cuenta-formulario">
+      <label id="campo-nombre" hidden>Nombre<input name="nombre" autocomplete="name"></label>
+      <label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+      <label>Contraseña<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button type="submit"></button>
+    </form>
+    <p class="cuenta-aviso" aria-live="polite">Demostración: este formulario aún no está conectado a ningún sistema de cuentas.</p>
+  </dialog>
+
+  <dialog class="detalle-dialogo" id="detalle-rutina" aria-labelledby="detalle-titulo">
+    <div class="detalle-cabecera">
+      <div>
+        <span class="detalle-categoria" id="detalle-categoria"></span>
+        <h2 id="detalle-titulo"></h2>
+      </div>
+      <button class="detalle-cerrar" type="button" aria-label="Cerrar rutina">&times;</button>
+    </div>
+    <p class="detalle-resumen" id="detalle-resumen"></p>
+    <div class="pestanas-dias" id="pestanas-dias" role="tablist" aria-label="Días de entrenamiento"></div>
+    <div id="paneles-dias"></div>
+    <p class="consejo-progresion" id="detalle-progresion"></p>
+    <div class="acciones-modal">
+      <button class="boton" type="button" id="imprimir-rutina">Imprimir / guardar rutina</button>
+      <button class="boton boton-principal" type="button" id="elegir-rutina-modal">Marcar como mi rutina</button>
+    </div>
+  </dialog>
+
+  <nav class="ventanas" aria-label="Navegación principal">
+    <a href="fitnessSport.html">Inicio</a>
+    <a href="ejercicios.html">Ejercicios</a>
+    <a href="rutinas.html" aria-current="page">Rutinas</a>
+    <a href="alimentacion.html">Alimentación</a>
+    <a href="contacto.html">Contacto</a>
+  </nav>
+
+  <main>
+    <section class="intro" aria-labelledby="titulo-intro">
+      <h2 id="titulo-intro">Encuentra la rutina que encaja contigo</h2>
+      <p>Elige un plan según tu objetivo, tu nivel y los días que tienes disponibles. Empieza con una carga que puedas controlar y adapta el volumen a tu recuperación.</p>
+    </section>
+
+    <section class="catalogo" aria-labelledby="titulo-catalogo">
+      <h2 id="titulo-catalogo">Planes de entrenamiento</h2>
+      <p class="catalogo-intro">Combina los filtros para encontrar una propuesta. Abre cualquier plan para consultar sus sesiones y ejercicios.</p>
+
+      <div class="filtros" id="filtros-objetivo" role="group" aria-label="Filtrar rutinas por objetivo">
+        <button type="button" data-objetivo="todos" aria-pressed="true">Todas</button>
+        <button type="button" data-objetivo="perder-grasa" aria-pressed="false">Perder grasa</button>
+        <button type="button" data-objetivo="ganar-musculo" aria-pressed="false">Ganar músculo</button>
+        <button type="button" data-objetivo="definicion" aria-pressed="false">Definición</button>
+        <button type="button" data-objetivo="fuerza" aria-pressed="false">Fuerza</button>
+        <button type="button" data-objetivo="resistencia" aria-pressed="false">Resistencia</button>
+        <button type="button" data-objetivo="mantenimiento" aria-pressed="false">Mantenimiento y salud</button>
+      </div>
+
+      <div class="selectores-secundarios">
+        <div class="selector-campo">
+          <label for="filtro-nivel">Nivel</label>
+          <select id="filtro-nivel" aria-label="Filtrar por nivel">
+            <option value="todos">Todos los niveles</option>
+            <option value="Principiante">Principiante</option>
+            <option value="Intermedio">Intermedio</option>
+            <option value="Avanzado">Avanzado</option>
+          </select>
+        </div>
+        <div class="selector-campo">
+          <label for="filtro-dias">Días por semana</label>
+          <select id="filtro-dias" aria-label="Filtrar por días de entrenamiento">
+            <option value="todos">Cualquier número de días</option>
+            <option value="2">2 días</option>
+            <option value="3">3 días</option>
+            <option value="4">4 días</option>
+            <option value="5">5 días</option>
+            <option value="6">6 días</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rutinas-grid" id="rutinas-grid" aria-live="polite"></div>
+      <p class="sin-resultados" id="sin-resultados" role="status" hidden>No hay rutinas con esa combinación. Prueba a cambiar alguno de los filtros.</p>
+    </section>
+
+    <section class="progreso" aria-labelledby="titulo-progreso">
+      <h2 id="titulo-progreso">Cómo progresar</h2>
+      <p class="progreso-intro">El avance sostenible se construye con pequeños ajustes y buenos hábitos.</p>
+      <div class="progreso-grid">
+        <article class="progreso-tarjeta">
+          <span class="progreso-numero" aria-hidden="true">01</span>
+          <h3>Sobrecarga progresiva</h3>
+          <p>Cuando completes todas las repeticiones con buena técnica durante varias sesiones, añade una repetición o un poco de peso.</p>
+        </article>
+        <article class="progreso-tarjeta">
+          <span class="progreso-numero" aria-hidden="true">02</span>
+          <h3>Descanso y sueño</h3>
+          <p>Respeta los días de recuperación y procura dormir suficiente. El descanso forma parte del entrenamiento.</p>
+        </article>
+        <article class="progreso-tarjeta">
+          <span class="progreso-numero" aria-hidden="true">03</span>
+          <h3>Alimentación</h3>
+          <p>Acompaña el plan con una alimentación variada e hidratación adecuada, ajustadas a tus necesidades.</p>
+        </article>
+        <article class="progreso-tarjeta">
+          <span class="progreso-numero" aria-hidden="true">04</span>
+          <h3>Constancia</h3>
+          <p>Elige un plan que puedas mantener. La regularidad y la buena técnica valen más que entrenar al límite cada día.</p>
+        </article>
+      </div>
+    </section>
+
+    <aside class="consejo" aria-labelledby="titulo-consejo">
+      <div class="consejo-contenido">
+        <h2 id="titulo-consejo">Entrena con seguridad</h2>
+        <p>Calienta antes de cada sesión y prioriza la técnica antes que el peso. Ajusta la intensidad a tu condición física y consulta con un profesional sanitario o del ejercicio si tienes lesiones, dolor persistente o problemas de salud.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <p>© 2026 Fitness Sport</p>
+    <p>Entrena, come bien y descansa.</p>
+  </footer>
+
+  <script>
+    const sesiones = {
+      piernaA: {
+        nombre: "Pierna A · Sentadilla y cadena posterior",
+        ejercicios: [
+          ["Sentadilla", "3", "8–12", "120 s"],
+          ["Peso muerto rumano", "3", "8–10", "120 s"],
+          ["Curl femoral en máquina", "2", "10–15", "75 s"],
+          ["Elevación de gemelos de pie", "3", "12–15", "60 s"]
+        ],
+        calentamiento: "5–8 min de Bicicleta estática o de calle y series progresivas sin fatiga de sentadilla.",
+        vuelta: "5 min de caminata suave y movilidad cómoda de cadera y tobillo."
+      },
+      piernaB: {
+        nombre: "Pierna B · Prensa y glúteos",
+        ejercicios: [
+          ["Prensa de piernas", "3", "10–12", "120 s"],
+          ["Zancadas", "3", "8–10 por lado", "90 s"],
+          ["Hip thrust", "3", "8–12", "90 s"],
+          ["Extensión de piernas en máquina", "2", "12–15", "60 s"]
+        ],
+        calentamiento: "5–8 min de Elíptica suave y una serie ligera de cada primer movimiento.",
+        vuelta: "5 min de caminata tranquila. Detén cualquier movimiento que cause dolor."
+      },
+      fuerzaPiernas: {
+        nombre: "Pierna · Fuerza",
+        ejercicios: [
+          ["Sentadilla", "5", "3–5", "180–240 s"],
+          ["Peso muerto rumano", "3", "5–6", "150 s"],
+          ["Elevación de gemelos de pie", "3", "8–12", "90 s"]
+        ],
+        calentamiento: "8–10 min de bicicleta suave y varias series progresivas de sentadilla, sin llegar a la fatiga.",
+        vuelta: "5 min de caminata suave y recuperación antes de la siguiente sesión."
+      },
+      fullA: {
+        nombre: "Día A · Empuje y core",
+        ejercicios: [
+          ["Press de banca plano (barra o mancuernas)", "3", "8–12", "90 s"],
+          ["Press militar (barra o mancuernas)", "3", "8–12", "90 s"],
+          ["Sentadilla", "2", "8–12", "120 s"],
+          ["Flexiones (push-ups)", "3", "8–15", "75 s"],
+          ["Plancha frontal", "3", "20–40 s", "45 s"]
+        ],
+        calentamiento: "5–8 min de Bicicleta estática o de calle y series ligeras de práctica.",
+        vuelta: "10–15 min de HIIT (intervalos de alta intensidad) adaptable; termina caminando suave."
+      },
+      fullB: {
+        nombre: "Día B · Tirón y zona media",
+        ejercicios: [
+          ["Jalón al pecho", "3", "8–12", "90 s"],
+          ["Remo con mancuerna a una mano", "3", "8–12 por lado", "90 s"],
+          ["Peso muerto rumano", "2", "8–10", "120 s"],
+          ["Elevaciones laterales", "2", "12–15", "60 s"],
+          ["Dead bug", "3", "8–12 por lado", "45 s"]
+        ],
+        calentamiento: "5–8 min de Elíptica y movilidad suave de hombros.",
+        vuelta: "5 min de marcha suave y respiración controlada."
+      },
+      fullC: {
+        nombre: "Día C · Cuerpo completo y cardio",
+        ejercicios: [
+          ["Press inclinado (barra o mancuernas)", "3", "8–12", "90 s"],
+          ["Remo en polea baja (sentado)", "3", "8–12", "90 s"],
+          ["Zancadas", "2", "8 por lado", "90 s"],
+          ["Pallof press", "3", "10–12 por lado", "45 s"],
+          ["Caminata en cinta inclinada", "1", "15–20 min", "—"]
+        ],
+        calentamiento: "5–8 min de Caminata en cinta inclinada, con inclinación baja.",
+        vuelta: "5 min de caminata cómoda y estiramientos suaves opcionales."
+      },
+      cardioA: {
+        nombre: "Día 1 · Fuerza A",
+        ejercicios: [
+          ["Press de banca plano (barra o mancuernas)", "3", "8–12", "90 s"],
+          ["Remo en máquina", "3", "8–12", "90 s"],
+          ["Prensa de piernas", "3", "10–12", "120 s"],
+          ["Press en máquina de hombros", "2", "10–12", "75 s"],
+          ["Crunch abdominal", "3", "10–15", "45 s"]
+        ],
+        calentamiento: "5–8 min de bicicleta suave y dos series progresivas del primer ejercicio.",
+        vuelta: "5 min de caminata ligera."
+      },
+      cardioB: {
+        nombre: "Día 2 · Cardio moderado",
+        ejercicios: [
+          ["Caminata en cinta inclinada", "1", "25–35 min", "—"],
+          ["Bicicleta estática o de calle", "1", "10–15 min suave", "—"],
+          ["Bird dog", "3", "8–10 por lado", "45 s"],
+          ["Plancha lateral", "3", "20–30 s por lado", "45 s"]
+        ],
+        calentamiento: "5 min de caminata fácil antes de subir progresivamente el ritmo.",
+        vuelta: "5 min de pedaleo muy suave y movilidad cómoda."
+      },
+      cardioC: {
+        nombre: "Día 3 · Fuerza B",
+        ejercicios: [
+          ["Press inclinado (barra o mancuernas)", "3", "8–12", "90 s"],
+          ["Jalón al pecho", "3", "8–12", "90 s"],
+          ["Hip thrust", "3", "10–12", "90 s"],
+          ["Pájaros / elevaciones posteriores", "2", "12–15", "60 s"],
+          ["Elevación de piernas (tumbado o colgado)", "3", "8–12", "60 s"]
+        ],
+        calentamiento: "5–8 min de Elíptica suave y movimientos controlados de hombros.",
+        vuelta: "10–15 min de Correr (cinta o aire libre) a intensidad moderada."
+      },
+      cardioD: {
+        nombre: "Día 4 · Cardio continuo",
+        ejercicios: [
+          ["Elíptica", "1", "25–35 min", "—"],
+          ["Remo en máquina", "1", "8–12 min suave", "—"],
+          ["Hollow hold", "3", "15–25 s", "45 s"],
+          ["Pallof press", "2", "10 por lado", "45 s"]
+        ],
+        calentamiento: "5 min de Elíptica a ritmo fácil.",
+        vuelta: "5 min de marcha suave y respiración relajada."
+      },
+      torsoA: {
+        nombre: "Día 1 · Torso A",
+        ejercicios: [
+          ["Press de banca plano (barra o mancuernas)", "4", "8–12", "90 s"],
+          ["Remo con barra", "4", "8–12", "90 s"],
+          ["Press militar (barra o mancuernas)", "3", "8–12", "90 s"],
+          ["Jalón al pecho", "3", "8–12", "75 s"],
+          ["Plancha frontal", "3", "30–45 s", "45 s"]
+        ],
+        calentamiento: "5–8 min de Elíptica y series progresivas de press y remo.",
+        vuelta: "5 min de caminata ligera."
+      },
+      torsoB: {
+        nombre: "Día 2 · Torso B",
+        ejercicios: [
+          ["Press inclinado (barra o mancuernas)", "3", "8–12", "90 s"],
+          ["Remo en polea baja (sentado)", "4", "8–12", "90 s"],
+          ["Press Arnold", "3", "10–12", "75 s"],
+          ["Aperturas en polea (cruces de poleas)", "3", "12–15", "60 s"],
+          ["Face pull", "3", "12–15", "60 s"]
+        ],
+        calentamiento: "5–8 min de Bicicleta estática o de calle y movilidad de hombros.",
+        vuelta: "Respiración tranquila y estiramientos suaves opcionales."
+      },
+      torsoC: {
+        nombre: "Día 3 · Torso, tirón y core",
+        ejercicios: [
+          ["Dominadas (pronas, supinas o neutras)", "3", "6–10 o asistidas", "120 s"],
+          ["Press en máquina", "3", "10–12", "75 s"],
+          ["Remo con mancuerna a una mano", "3", "10–12 por lado", "75 s"],
+          ["Crunch en polea alta", "3", "10–15", "60 s"]
+        ],
+        calentamiento: "5–8 min de Remo en máquina a ritmo suave y movilidad.",
+        vuelta: "5 min de marcha suave."
+      },
+      torsoD: {
+        nombre: "Día 4 · Torso, hombros y brazos de empuje",
+        ejercicios: [
+          ["Press declinado", "3", "8–12", "90 s"],
+          ["Remo en T", "3", "8–12", "90 s"],
+          ["Elevaciones laterales en polea", "3", "12–15", "60 s"],
+          ["Pullover con mancuerna", "2", "10–12", "60 s"],
+          ["Dead bug", "3", "10 por lado", "45 s"]
+        ],
+        calentamiento: "5–8 min de Elíptica y una serie ligera de cada primer movimiento.",
+        vuelta: "Paseo suave de 5 min."
+      },
+      pushA: {
+        nombre: "Día 1 · Push A",
+        ejercicios: [
+          ["Press de banca plano (barra o mancuernas)", "4", "6–10", "120 s"],
+          ["Press inclinado (barra o mancuernas)", "3", "8–12", "90 s"],
+          ["Press militar (barra o mancuernas)", "3", "8–10", "120 s"],
+          ["Elevaciones laterales", "3", "12–15", "60 s"],
+          ["Fondos en paralelas (enfocados al pecho)", "2", "6–10 o asistidos", "90 s"]
+        ],
+        calentamiento: "8 min de Bicicleta estática o de calle y series progresivas de press.",
+        vuelta: "Caminata cómoda de 5 min."
+      },
+      pullA: {
+        nombre: "Día 2 · Pull A",
+        ejercicios: [
+          ["Peso muerto", "3", "4–6", "180 s"],
+          ["Dominadas (pronas, supinas o neutras)", "4", "6–10 o asistidas", "120 s"],
+          ["Remo con barra", "3", "6–10", "120 s"],
+          ["Face pull", "3", "12–15", "60 s"],
+          ["Pallof press", "3", "10 por lado", "45 s"]
+        ],
+        calentamiento: "8 min de Elíptica y varias series ligeras de peso muerto antes de las series de trabajo.",
+        vuelta: "5 min suave y movilidad cómoda de cadera y espalda."
+      },
+      pushB: {
+        nombre: "Día 3 · Push B",
+        ejercicios: [
+          ["Press en máquina", "3", "8–12", "90 s"],
+          ["Press Arnold", "3", "8–12", "90 s"],
+          ["Aperturas en polea (cruces de poleas)", "3", "12–15", "60 s"],
+          ["Elevaciones frontales", "2", "12–15", "60 s"],
+          ["Crunch abdominal", "3", "12–15", "45 s"]
+        ],
+        calentamiento: "5–8 min de caminata y movilidad suave de hombros.",
+        vuelta: "5 min de caminata ligera."
+      },
+      pullB: {
+        nombre: "Día 4 · Pull B",
+        ejercicios: [
+          ["Jalón al pecho", "4", "8–12", "90 s"],
+          ["Remo con mancuerna a una mano", "3", "8–12 por lado", "90 s"],
+          ["Remo en máquina", "3", "10–12", "75 s"],
+          ["Pájaros / elevaciones posteriores", "3", "12–15", "60 s"],
+          ["Elevación de piernas (tumbado o colgado)", "3", "10–15", "60 s"]
+        ],
+        calentamiento: "5–8 min de Remo en máquina suave y activación escapular sin carga.",
+        vuelta: "Respiración tranquila y movilidad cómoda."
+      },
+      cardioFinal: {
+        nombre: "Día 5 · Cardio y recuperación activa",
+        ejercicios: [
+          ["Bicicleta estática o de calle", "1", "25–35 min moderado", "—"],
+          ["Caminata en cinta inclinada", "1", "10 min suave", "—"],
+          ["Bird dog", "2", "8 por lado", "45 s"],
+          ["Plancha lateral", "2", "20–30 s por lado", "45 s"]
+        ],
+        calentamiento: "5 min de pedaleo suave.",
+        vuelta: "Movilidad fácil y paseo tranquilo."
+      },
+      torsoLigero: {
+        nombre: "Día 6 · Torso ligero opcional",
+        ejercicios: [
+          ["Press inclinado (barra o mancuernas)", "2", "12–15", "60 s"],
+          ["Remo en polea baja (sentado)", "2", "12–15", "60 s"],
+          ["Elevaciones laterales", "2", "15", "45 s"],
+          ["Dead bug", "2", "10 por lado", "45 s"]
+        ],
+        calentamiento: "5 min de Elíptica suave y movimientos de movilidad sin dolor.",
+        vuelta: "Caminata ligera de 5 min. Mantén esta sesión fácil o úsala como descanso."
+      },
+      definicionA: {
+        nombre: "Día 1 · Empuje y cardio",
+        ejercicios: [
+          ["Press de banca plano (barra o mancuernas)", "3", "8–12", "75 s"],
+          ["Press militar (barra o mancuernas)", "3", "10–12", "75 s"],
+          ["Sentadilla", "3", "8–12", "120 s"],
+          ["Flexiones (push-ups)", "2", "8–15", "60 s"],
+          ["Plancha frontal", "3", "30–40 s", "45 s"]
+        ],
+        calentamiento: "6 min de Bicicleta estática o de calle y series ligeras de preparación.",
+        vuelta: "15–20 min de Caminata en cinta inclinada a ritmo moderado."
+      },
+      definicionB: {
+        nombre: "Día 2 · Tirón y cardio",
+        ejercicios: [
+          ["Jalón al pecho", "3", "8–12", "75 s"],
+          ["Remo en polea baja (sentado)", "3", "10–12", "75 s"],
+          ["Zancadas", "3", "8–10 por lado", "90 s"],
+          ["Elevaciones laterales", "3", "12–15", "60 s"],
+          ["Crunch abdominal", "3", "12–15", "45 s"]
+        ],
+        calentamiento: "6 min de Elíptica suave y movilidad de hombros.",
+        vuelta: "15 min de Bicicleta estática o de calle a intensidad moderada."
+      },
+      fuerzaA: {
+        nombre: "Día 1 · Fuerza A",
+        ejercicios: [
+          ["Press de banca plano (barra o mancuernas)", "5", "3–5", "180 s"],
+          ["Sentadilla", "4", "3–5", "180 s"],
+          ["Remo con barra", "4", "4–6", "150 s"],
+          ["Press militar (barra o mancuernas)", "3", "4–6", "150 s"],
+          ["Plancha frontal", "3", "30–45 s", "60 s"]
+        ],
+        calentamiento: "8–10 min de Elíptica y varias series progresivas, sin fatiga, del press.",
+        vuelta: "5 min de caminata suave."
+      },
+      fuerzaB: {
+        nombre: "Día 2 · Fuerza B",
+        ejercicios: [
+          ["Peso muerto", "4", "3–5", "180–240 s"],
+          ["Press militar (barra o mancuernas)", "4", "3–5", "150 s"],
+          ["Jalón al pecho", "4", "5–8", "120 s"],
+          ["Pallof press", "3", "8–10 por lado", "60 s"]
+        ],
+        calentamiento: "8–10 min de Bicicleta estática o de calle y series de aproximación al peso muerto.",
+        vuelta: "5 min suave y movilidad cómoda."
+      },
+      fuerzaC: {
+        nombre: "Día 3 · Fuerza técnica",
+        ejercicios: [
+          ["Press de banca plano (barra o mancuernas)", "4", "4–5", "180 s"],
+          ["Sentadilla", "3", "4–5", "180 s"],
+          ["Remo con barra", "4", "4–6", "150 s"],
+          ["Dominadas (pronas, supinas o neutras)", "3", "4–6 o asistidas", "120 s"],
+          ["Dead bug", "3", "8 por lado", "60 s"]
+        ],
+        calentamiento: "8 min de Remo en máquina ligero y series de aproximación sin llegar al fallo.",
+        vuelta: "Caminata suave y respiración controlada."
+      },
+      resistenciaA: {
+        nombre: "Día 1 · Carrera progresiva",
+        ejercicios: [
+          ["Correr (cinta o aire libre)", "1", "20–35 min progresivos", "—"],
+          ["Dead bug", "3", "10 por lado", "45 s"],
+          ["Plancha lateral", "3", "20–30 s por lado", "45 s"]
+        ],
+        calentamiento: "5 min caminando y 5 min de trote fácil antes de aumentar el ritmo.",
+        vuelta: "5 min caminando y movilidad ligera."
+      },
+      resistenciaB: {
+        nombre: "Día 2 · Intervalos en bicicleta",
+        ejercicios: [
+          ["Bicicleta estática o de calle", "6", "2 min vivo + 2 min fácil", "2 min activo"],
+          ["Bird dog", "3", "8–10 por lado", "45 s"],
+          ["Pallof press", "3", "10 por lado", "45 s"]
+        ],
+        calentamiento: "8 min de pedaleo suave antes de los intervalos.",
+        vuelta: "5–8 min de pedaleo fácil. Mantén el esfuerzo vivo, no máximo."
+      },
+      resistenciaC: {
+        nombre: "Día 3 · Elíptica y core",
+        ejercicios: [
+          ["Elíptica", "1", "25–40 min cómodos", "—"],
+          ["Crunch abdominal", "3", "12–15", "45 s"],
+          ["Hollow hold", "3", "15–25 s", "45 s"]
+        ],
+        calentamiento: "5 min de Elíptica a baja resistencia.",
+        vuelta: "5 min muy suave y estiramientos cómodos opcionales."
+      },
+      resistenciaD: {
+        nombre: "Día 4 · Remo progresivo",
+        ejercicios: [
+          ["Remo en máquina", "5", "4 min moderado + 2 min fácil", "2 min activo"],
+          ["Mountain climbers", "3", "20–30 s", "60 s"],
+          ["Plancha frontal", "3", "25–40 s", "45 s"]
+        ],
+        calentamiento: "6–8 min de Remo en máquina muy suave y práctica técnica.",
+        vuelta: "5 min de remo suave y respiración relajada."
+      },
+      saludA: {
+        nombre: "Día 1 · Fuerza suave y movilidad",
+        ejercicios: [
+          ["Press en máquina", "2", "10–12 cómodo", "90 s"],
+          ["Remo en máquina", "2", "10–12 cómodo", "90 s"],
+          ["Prensa de piernas", "2", "10–12 cómodo", "90 s"],
+          ["Bird dog", "2", "8 por lado", "45 s"],
+          ["Caminata en cinta inclinada", "1", "10–15 min suave", "—"]
+        ],
+        calentamiento: "5 min de caminata cómoda y movilidad articular sin dolor.",
+        vuelta: "Respiración tranquila y movilidad suave."
+      },
+      saludB: {
+        nombre: "Día 2 · Cardio fácil y core",
+        ejercicios: [
+          ["Bicicleta estática o de calle", "1", "20–30 min cómodo", "—"],
+          ["Puente de glúteos", "2", "8–12 cómodo", "60 s"],
+          ["Dead bug", "2", "8 por lado", "45 s"],
+          ["Plancha lateral", "2", "15–20 s por lado", "45 s"],
+          ["Pájaros / elevaciones posteriores", "2", "12–15 ligero", "60 s"]
+        ],
+        calentamiento: "5 min de pedaleo muy suave.",
+        vuelta: "5 min de paseo y respiración pausada."
+      }
+    };
+
+    // Las rutinas guardan solo datos; las tarjetas y sus sesiones se generan desde aquí.
+    const rutinas = [
+      { id: "grasa-circuito", objetivo: "perder-grasa", objetivoNombre: "Perder grasa", nivel: "Intermedio", dias: 3, titulo: "Circuito y cardio · 3 días", descripcion: "Tres sesiones de fuerza del tren superior, core y bloques de cardio ajustables a tu nivel.", duracion: "45–60 min", descanso: "45–90 s", division: "Full body adaptado", imagen: "photo-1534438327276-14e5300c3a48", alt: "Espacio de gimnasio para un circuito de entrenamiento", paraQuien: "Para quien quiere combinar fuerza y acondicionamiento tres veces por semana, con experiencia básica en los movimientos.", sesiones: ["fullA", "fullB", "fullC"], progresion: "Completa primero las repeticiones con técnica sólida. Aumenta una repetición o una ronda antes de subir la carga. Mantén el HIIT breve y recupera entre intervalos." },
+      { id: "grasa-mixto", objetivo: "perder-grasa", objetivoNombre: "Perder grasa", nivel: "Intermedio", dias: 4, titulo: "Fuerza y cardio moderado · 4 días", descripcion: "Alterna dos sesiones de fuerza con dos jornadas de actividad cardiovascular moderada.", duracion: "40–60 min", descanso: "60–90 s", division: "Fuerza + cardio", imagen: "photo-1579758629938-03607ccdbaba", alt: "Persona preparándose para una sesión de entrenamiento", paraQuien: "Para personas que ya conocen los ejercicios básicos y buscan un plan semanal equilibrado.", sesiones: ["cardioA", "cardioB", "cardioC", "cardioD"], progresion: "Aumenta el tiempo de cardio poco a poco (5 minutos como máximo por semana) y conserva una intensidad que te permita recuperarte entre sesiones." },
+      { id: "musculo-inicial", objetivo: "ganar-musculo", objetivoNombre: "Ganar músculo", nivel: "Principiante", dias: 3, titulo: "Full body inicial · 3 días", descripcion: "Una introducción al trabajo de fuerza con descansos suficientes y movimientos fáciles de ajustar.", duracion: "45–60 min", descanso: "75–120 s", division: "Full body adaptado", imagen: "photo-1583454110551-21f2fa2afe61", alt: "Mancuernas disponibles para un entrenamiento de fuerza", paraQuien: "Para quien empieza o vuelve a entrenar. Alterna los tres días y deja al menos un día de descanso entre sesiones.", sesiones: ["fullA", "fullB", "fullC"], progresion: "Comienza con dos series si lo necesitas. Cuando completes el máximo de repeticiones con control en todas las series, aumenta ligeramente el peso." },
+      { id: "musculo-torso-pierna", objetivo: "ganar-musculo", objetivoNombre: "Ganar músculo", nivel: "Intermedio", dias: 4, titulo: "Torso / pierna · 4 días", descripcion: "Alterna dos sesiones de torso con dos de tren inferior para repartir el volumen semanal.", duracion: "50–70 min", descanso: "60–120 s", division: "Torso / pierna", imagen: "photo-1581009146145-b5ef050c2e1e", alt: "Pesas y banco en una sala de entrenamiento", paraQuien: "Para nivel intermedio que puede entrenar cuatro días y deja tiempo de recuperación entre sesiones del mismo grupo muscular.", sesiones: ["torsoA", "piernaA", "torsoB", "piernaB"], progresion: "Sube primero repeticiones dentro del rango. Añade carga solo cuando la técnica se mantenga estable; ajusta series si no recuperas." },
+      { id: "musculo-ppl-5", objetivo: "ganar-musculo", objetivoNombre: "Ganar músculo", nivel: "Avanzado", dias: 5, titulo: "Push / Pull / Legs · 5 días", descripcion: "Entrena empuje, tirón y piernas, y repite dos sesiones con una distribución semanal flexible.", duracion: "50–75 min", descanso: "60–180 s", division: "Push / Pull / Legs", imagen: "photo-1534438327276-14e5300c3a48", alt: "Máquinas y equipamiento para una semana de entrenamiento", paraQuien: "Para personas avanzadas con experiencia y recuperación adecuada. Organiza los días con descansos cuando los necesites.", sesiones: ["pushA", "pullA", "piernaA", "pushB", "pullB"], progresion: "Registra cargas y repeticiones. Progresa una variable a la vez y reduce el volumen una semana si aparece fatiga acumulada." },
+      { id: "musculo-ppl-6", objetivo: "ganar-musculo", objetivoNombre: "Ganar músculo", nivel: "Avanzado", dias: 6, titulo: "Push / Pull / Legs · 6 días", descripcion: "Dos variantes de empuje, tirón y piernas con volumen repartido en la semana.", duracion: "45–70 min", descanso: "60–180 s", division: "Push / Pull / Legs", imagen: "photo-1581009146145-b5ef050c2e1e", alt: "Mancuernas para una rutina avanzada de fuerza", paraQuien: "Solo para nivel avanzado con sueño y recuperación adecuados. Descansa si el rendimiento o la técnica empeoran.", sesiones: ["pushA", "pullA", "piernaA", "pushB", "pullB", "piernaB"], progresion: "Distribuye las sesiones con al menos un día de recuperación según tu disponibilidad. Si notas fatiga, reduce el volumen o añade un descanso." },
+      { id: "definicion-3", objetivo: "definicion", objetivoNombre: "Definición", nivel: "Intermedio", dias: 3, titulo: "Fuerza y cardio final · 3 días", descripcion: "Mantén el trabajo de fuerza con repeticiones medias y añade cardio moderado al terminar.", duracion: "45–65 min", descanso: "60–90 s", division: "Empuje / tirón", imagen: "photo-1599058917212-d750089bc07e", alt: "Persona entrenando en una colchoneta de gimnasio", paraQuien: "Para nivel intermedio que quiere mantener fuerza y sumar actividad aeróbica sin convertir cada sesión en un circuito agotador.", sesiones: ["definicionA", "definicionB", "fullC"], progresion: "Mantén cargas que te permitan completar el rango con técnica. Ajusta primero el cardio o el volumen; no recortes descansos si eso deteriora la ejecución." },
+      { id: "definicion-4", objetivo: "definicion", objetivoNombre: "Definición", nivel: "Avanzado", dias: 4, titulo: "Definición equilibrada · 4 días", descripcion: "Dos sesiones de fuerza y dos de cardio moderado para repartir el trabajo durante la semana.", duracion: "40–65 min", descanso: "60–90 s", division: "Fuerza + cardio", imagen: "photo-1538805060514-97d9cc17730c", alt: "Deportista corriendo al aire libre", paraQuien: "Para personas con experiencia que desean separar las sesiones de fuerza y cardio para cuidar la recuperación.", sesiones: ["definicionA", "cardioB", "definicionB", "cardioD"], progresion: "Aumenta el cardio gradualmente y conserva al menos un día de recuperación. Si disminuye la fuerza, reduce la duración o frecuencia aeróbica." },
+      { id: "fuerza-3", objetivo: "fuerza", objetivoNombre: "Fuerza", nivel: "Intermedio", dias: 3, titulo: "Básicos con pausa · 3 días", descripcion: "Practica los básicos de tren superior y tren inferior con pocas repeticiones y descansos largos.", duracion: "50–70 min", descanso: "150–240 s", division: "Básicos A / B / técnica", imagen: "photo-1581009146145-b5ef050c2e1e", alt: "Barra y pesas para una sesión de fuerza", paraQuien: "Para quien ya domina los patrones básicos y puede mantener una técnica estable con cargas exigentes.", sesiones: ["fuerzaA", "fuerzaB", "fuerzaC"], progresion: "Cuando todas las repeticiones sean sólidas, aumenta la carga en el menor incremento posible. No busques repeticiones forzadas; respeta los descansos largos." },
+      { id: "fuerza-4", objetivo: "fuerza", objetivoNombre: "Fuerza", nivel: "Avanzado", dias: 4, titulo: "Fuerza dividida · 4 días", descripcion: "Alterna dos días de fuerza con dos sesiones de torso y técnica para distribuir el esfuerzo semanal.", duracion: "45–70 min", descanso: "150–240 s", division: "Torso / fuerza", imagen: "photo-1534438327276-14e5300c3a48", alt: "Sala de pesas para entrenar fuerza", paraQuien: "Para deportistas con experiencia y técnica consolidada que quieren organizar cuatro sesiones semanales.", sesiones: ["fuerzaA", "fuerzaB", "fuerzaC", "torsoD"], progresion: "Mantén 1–3 repeticiones en reserva en la mayoría de series. Si fallas repeticiones o empeora la técnica, repite carga o reduce el peso." },
+      { id: "resistencia-3", objetivo: "resistencia", objetivoNombre: "Resistencia", nivel: "Principiante", dias: 3, titulo: "Base aeróbica · 3 días", descripcion: "Progresión de carrera, bicicleta y elíptica con pausas y ejercicios sencillos de core.", duracion: "30–50 min", descanso: "Según respiración", division: "Cardio + core", imagen: "photo-1538805060514-97d9cc17730c", alt: "Persona trotando por un camino", paraQuien: "Para crear una base cardiovascular. Mantén un ritmo conversacional y alterna actividad con descanso.", sesiones: ["resistenciaA", "resistenciaB", "resistenciaC"], progresion: "Aumenta el tiempo total de cardio de forma gradual, aproximadamente 5 minutos semanales como máximo. No subas duración e intensidad a la vez." },
+      { id: "resistencia-4", objetivo: "resistencia", objetivoNombre: "Resistencia", nivel: "Intermedio", dias: 4, titulo: "Cardio progresivo · 4 días", descripcion: "Combina carrera, intervalos controlados y sesiones de elíptica o remo con trabajo de core.", duracion: "35–55 min", descanso: "Según intervalo", division: "Cardio variado + core", imagen: "photo-1517836357463-d25dfeac3438", alt: "Entrenamiento cardiovascular en gimnasio", paraQuien: "Para quien ya realiza cardio con regularidad y desea variar modalidades e intensidades.", sesiones: ["resistenciaA", "resistenciaB", "resistenciaC", "resistenciaD"], progresion: "Conserva la sesión fácil realmente fácil. Cada pocas semanas aumenta tiempo o intervalos, no ambas cosas a la vez; programa descanso si lo necesitas." },
+      { id: "salud-2", objetivo: "mantenimiento", objetivoNombre: "Mantenimiento y salud", nivel: "Principiante", dias: 2, titulo: "Movimiento amable · 2 días", descripcion: "Dos sesiones cómodas de fuerza general, core y caminata para crear un hábito sostenible.", duracion: "30–45 min", descanso: "60–90 s", division: "Fuerza suave + paseo", imagen: "photo-1599058917212-d750089bc07e", alt: "Ejercicio suave en colchoneta de entrenamiento", paraQuien: "Para empezar con calma, volver tras una pausa o mantener un nivel general de actividad.", sesiones: ["saludA", "saludB"], progresion: "Repite las sesiones hasta que resulten cómodas. Si te apetece y recuperas bien, añade un paseo o una tercera jornada de movilidad." },
+      { id: "salud-3", objetivo: "mantenimiento", objetivoNombre: "Mantenimiento y salud", nivel: "Intermedio", dias: 3, titulo: "Salud y movilidad · 3 días", descripcion: "Fuerza ligera, cardio de bajo impacto y ejercicios de control corporal repartidos en la semana.", duracion: "30–50 min", descanso: "45–90 s", division: "Fuerza + movilidad + cardio", imagen: "photo-1579758629938-03607ccdbaba", alt: "Persona entrenando de forma controlada en gimnasio", paraQuien: "Para quien busca mantener el hábito y variar la actividad con una intensidad moderada.", sesiones: ["saludA", "saludB", "fullB"], progresion: "Mantén una intensidad cómoda. Puedes sumar unos minutos de caminata o una repetición cuando acabes las sesiones sin molestias ni fatiga excesiva." }
+    ];
+
+    const imagenRutina = (foto, ancho = 900) =>
+      `https://images.unsplash.com/${foto}?auto=format&fit=crop&w=${ancho}&q=80`;
+    const gridRutinas = document.getElementById("rutinas-grid");
+    const mensajeVacio = document.getElementById("sin-resultados");
+    const filtroNivel = document.getElementById("filtro-nivel");
+    const filtroDias = document.getElementById("filtro-dias");
+    const dialogoRutina = document.getElementById("detalle-rutina");
+    let miRutinaId = null;
+    let rutinaAbierta = null;
+    let pestanaActiva = 0;
+
+    function renderizarRutinas() {
+      const objetivoActivo = document.querySelector("[data-objetivo][aria-pressed='true']").dataset.objetivo;
+      const nivelActivo = filtroNivel.value;
+      const diasActivos = filtroDias.value;
+      const visibles = rutinas.filter((rutina) =>
+        (objetivoActivo === "todos" || rutina.objetivo === objetivoActivo) &&
+        (nivelActivo === "todos" || rutina.nivel === nivelActivo) &&
+        (diasActivos === "todos" || rutina.dias === Number(diasActivos))
+      );
+
+      gridRutinas.replaceChildren();
+      visibles.forEach((rutina) => {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "tarjeta-rutina";
+        tarjeta.dataset.rutinaId = rutina.id;
+        const img = document.createElement("img");
+        img.className = "rutina-imagen";
+        img.src = imagenRutina(rutina.imagen);
+        img.alt = rutina.alt;
+        img.loading = "lazy";
+        const contenido = document.createElement("div");
+        contenido.className = "tarjeta-contenido";
+        const etiquetas = document.createElement("div");
+        etiquetas.className = "rutina-etiquetas";
+        [rutina.objetivoNombre, rutina.nivel, `${rutina.dias} días/semana`].forEach((texto) => {
+          const etiqueta = document.createElement("span");
+          etiqueta.className = "etiqueta";
+          etiqueta.textContent = texto;
+          etiquetas.append(etiqueta);
+        });
+        const titulo = document.createElement("h3");
+        titulo.textContent = rutina.titulo;
+        const descripcion = document.createElement("p");
+        descripcion.className = "descripcion";
+        descripcion.textContent = rutina.descripcion;
+        const datos = document.createElement("div");
+        datos.className = "datos-rapidos";
+        [["Sesión", rutina.duracion], ["Descanso", rutina.descanso], ["División", rutina.division]].forEach(([etiquetaTexto, valor]) => {
+          const dato = document.createElement("div");
+          dato.className = "dato";
+          const etiqueta = document.createElement("span");
+          etiqueta.textContent = etiquetaTexto;
+          const textoDato = document.createElement("strong");
+          textoDato.textContent = valor;
+          dato.append(etiqueta, textoDato);
+          datos.append(dato);
+        });
+        const acciones = document.createElement("div");
+        acciones.className = "rutina-acciones";
+        const ver = document.createElement("button");
+        ver.type = "button";
+        ver.className = "boton boton-principal";
+        ver.textContent = "Ver rutina completa";
+        ver.addEventListener("click", () => abrirRutina(rutina.id));
+        const elegir = document.createElement("button");
+        elegir.type = "button";
+        elegir.className = "boton";
+        elegir.textContent = "Marcar como mi rutina";
+        elegir.setAttribute("aria-pressed", String(rutina.id === miRutinaId));
+        elegir.addEventListener("click", () => marcarMiRutina(rutina.id));
+        acciones.append(ver, elegir);
+        if (rutina.id === miRutinaId) {
+          const insignia = document.createElement("span");
+          insignia.className = "mi-rutina-insignia";
+          insignia.textContent = "✓ Mi rutina";
+          acciones.append(insignia);
+        }
+        contenido.append(etiquetas, titulo, descripcion, datos, acciones);
+        tarjeta.append(img, contenido);
+        gridRutinas.append(tarjeta);
+      });
+
+      mensajeVacio.hidden = visibles.length > 0;
+    }
+
+    function marcarMiRutina(id) {
+      miRutinaId = id;
+      renderizarRutinas();
+      if (rutinaAbierta) document.getElementById("elegir-rutina-modal").textContent =
+        rutinaAbierta.id === miRutinaId ? "✓ Mi rutina" : "Marcar como mi rutina";
+    }
+
+    function crearPanelDia(rutina, indice) {
+      const sesion = sesiones[rutina.sesiones[indice]];
+      const panel = document.createElement("section");
+      panel.className = "detalle-dia";
+      panel.id = `panel-dia-${indice}`;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", `pestana-dia-${indice}`);
+      panel.hidden = indice !== pestanaActiva;
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = sesion.nombre;
+      const contenedorTabla = document.createElement("div");
+      contenedorTabla.className = "tabla-contenedor";
+      const tabla = document.createElement("table");
+      tabla.className = "tabla-ejercicios";
+      const thead = document.createElement("thead");
+      thead.innerHTML = "<tr><th scope='col'>Ejercicio</th><th scope='col'>Series</th><th scope='col'>Repeticiones</th><th scope='col'>Descanso</th></tr>";
+      const tbody = document.createElement("tbody");
+
+      sesion.ejercicios.forEach(([nombre, series, repeticiones, descanso]) => {
+        const fila = document.createElement("tr");
+        const celdaEjercicio = document.createElement("td");
+        const enlace = document.createElement("a");
+        enlace.href = "ejercicios.html";
+        enlace.textContent = nombre;
+        enlace.title = `Ver el catálogo de ejercicios: ${nombre}`;
+        celdaEjercicio.append(enlace);
+        [series, repeticiones, descanso].forEach((valor) => {
+          const celda = document.createElement("td");
+          celda.textContent = valor;
+          fila.append(celda);
+        });
+        fila.prepend(celdaEjercicio);
+        tbody.append(fila);
+      });
+
+      tabla.append(thead, tbody);
+      contenedorTabla.append(tabla);
+      const bloques = document.createElement("div");
+      bloques.className = "bloques-dia";
+      [[ "Calentamiento", sesion.calentamiento ], [ "Cardio / vuelta a la calma", sesion.vuelta ]].forEach(([tituloBloque, textoBloque]) => {
+        const bloque = document.createElement("section");
+        bloque.className = "bloque-dia";
+        const h4 = document.createElement("h4");
+        h4.textContent = tituloBloque;
+        const p = document.createElement("p");
+        p.textContent = textoBloque;
+        bloque.append(h4, p);
+        bloques.append(bloque);
+      });
+      panel.append(titulo, contenedorTabla, bloques);
+      return panel;
+    }
+
+    function seleccionarDia(indice) {
+      pestanaActiva = indice;
+      document.querySelectorAll(".pestanas-dias [role='tab']").forEach((pestana, i) => {
+        pestana.setAttribute("aria-selected", String(i === indice));
+        pestana.tabIndex = i === indice ? 0 : -1;
+      });
+      document.querySelectorAll(".detalle-dia[role='tabpanel']").forEach((panel, i) => {
+        panel.hidden = i !== indice;
+      });
+    }
+
+    function abrirRutina(id) {
+      rutinaAbierta = rutinas.find((rutina) => rutina.id === id);
+      if (!rutinaAbierta) return;
+      pestanaActiva = 0;
+      document.getElementById("detalle-categoria").textContent =
+        `${rutinaAbierta.objetivoNombre} · ${rutinaAbierta.nivel} · ${rutinaAbierta.dias} días por semana`;
+      document.getElementById("detalle-titulo").textContent = rutinaAbierta.titulo;
+      const resumen = document.getElementById("detalle-resumen");
+      resumen.replaceChildren();
+      const paraQuien = document.createElement("strong");
+      paraQuien.textContent = "Para quién: ";
+      resumen.append(paraQuien, document.createTextNode(rutinaAbierta.paraQuien));
+      const pestanas = document.getElementById("pestanas-dias");
+      const paneles = document.getElementById("paneles-dias");
+      pestanas.replaceChildren();
+      paneles.replaceChildren();
+
+      rutinaAbierta.sesiones.forEach((sesionId, indice) => {
+        const sesion = sesiones[sesionId];
+        const pestana = document.createElement("button");
+        pestana.type = "button";
+        pestana.id = `pestana-dia-${indice}`;
+        pestana.setAttribute("role", "tab");
+        pestana.setAttribute("aria-controls", `panel-dia-${indice}`);
+        pestana.setAttribute("aria-selected", String(indice === 0));
+        pestana.tabIndex = indice === 0 ? 0 : -1;
+        pestana.textContent = `Día ${indice + 1}`;
+        pestana.addEventListener("click", () => seleccionarDia(indice));
+        pestana.addEventListener("keydown", (evento) => {
+          let nuevoIndice = null;
+          if (evento.key === "ArrowRight") nuevoIndice = (indice + 1) % rutinaAbierta.sesiones.length;
+          if (evento.key === "ArrowLeft") nuevoIndice = (indice - 1 + rutinaAbierta.sesiones.length) % rutinaAbierta.sesiones.length;
+          if (evento.key === "Home") nuevoIndice = 0;
+          if (evento.key === "End") nuevoIndice = rutinaAbierta.sesiones.length - 1;
+          if (nuevoIndice !== null) {
+            evento.preventDefault();
+            seleccionarDia(nuevoIndice);
+            document.getElementById(`pestana-dia-${nuevoIndice}`).focus();
+          }
+        });
+        pestanas.append(pestana);
+        paneles.append(crearPanelDia(rutinaAbierta, indice));
+      });
+
+      const progresion = document.getElementById("detalle-progresion");
+      progresion.replaceChildren();
+      const etiquetaProgresion = document.createElement("strong");
+      etiquetaProgresion.textContent = "Progresión: ";
+      progresion.append(etiquetaProgresion, document.createTextNode(rutinaAbierta.progresion));
+      const botonElegir = document.getElementById("elegir-rutina-modal");
+      botonElegir.textContent = rutinaAbierta.id === miRutinaId ? "✓ Mi rutina" : "Marcar como mi rutina";
+      botonElegir.setAttribute("aria-pressed", String(rutinaAbierta.id === miRutinaId));
+      dialogoRutina.showModal();
+    }
+
+    document.querySelectorAll("[data-objetivo]").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        document.querySelectorAll("[data-objetivo]").forEach((opcion) =>
+          opcion.setAttribute("aria-pressed", String(opcion === boton))
+        );
+        renderizarRutinas();
+      });
+    });
+    filtroNivel.addEventListener("change", renderizarRutinas);
+    filtroDias.addEventListener("change", renderizarRutinas);
+
+    dialogoRutina.querySelector(".detalle-cerrar").addEventListener("click", () => dialogoRutina.close());
+    dialogoRutina.addEventListener("cancel", (evento) => {
+      evento.preventDefault();
+      dialogoRutina.close();
+    });
+    dialogoRutina.addEventListener("click", (evento) => {
+      if (evento.target === dialogoRutina) dialogoRutina.close();
+    });
+    document.getElementById("imprimir-rutina").addEventListener("click", () => window.print());
+    document.getElementById("elegir-rutina-modal").addEventListener("click", () => {
+      if (rutinaAbierta) marcarMiRutina(rutinaAbierta.id);
+    });
+
+    const dialogoCuenta = document.getElementById("cuenta-dialogo");
+    const formularioCuenta = dialogoCuenta.querySelector("form");
+    const campoNombre = document.getElementById("campo-nombre");
+    const tituloCuenta = document.getElementById("cuenta-titulo");
+    const botonEnviarCuenta = formularioCuenta.querySelector('[type="submit"]');
+    const avisoCuenta = dialogoCuenta.querySelector(".cuenta-aviso");
+
+    document.querySelectorAll("[data-cuenta-vista]").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        const esRegistro = boton.dataset.cuentaVista === "registro";
+        tituloCuenta.textContent = esRegistro ? "Crear cuenta" : "Iniciar sesión";
+        botonEnviarCuenta.textContent = tituloCuenta.textContent;
+        campoNombre.hidden = !esRegistro;
+        campoNombre.querySelector("input").required = esRegistro;
+        formularioCuenta.querySelector('[name="password"]').autocomplete =
+          esRegistro ? "new-password" : "current-password";
+        formularioCuenta.reset();
+        avisoCuenta.textContent = "Demostración: este formulario aún no está conectado a ningún sistema de cuentas.";
+        dialogoCuenta.showModal();
+      });
+    });
+
+    dialogoCuenta.querySelector(".cuenta-cerrar").addEventListener("click", () => dialogoCuenta.close());
+    dialogoCuenta.addEventListener("click", (evento) => {
+      if (evento.target === dialogoCuenta) dialogoCuenta.close();
+    });
+    formularioCuenta.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      avisoCuenta.textContent = "No se ha enviado: todavía no hay un sistema de cuentas conectado.";
+    });
+
+    renderizarRutinas();
+  </script>
+</body>
+</html>

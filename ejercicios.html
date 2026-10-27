@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explora ejercicios de fuerza, tren superior, tren inferior y cardio en Fitness Sport.">
+  <title>Ejercicios | Fitness Sport</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --negro: #000;
+      --carbon: #161616;
+      --amarillo: #ffd60a;
+      --amarillo-claro: #ffe666;
+      --hueso: #f5f5f0;
+      --gris: #a3a3a3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      margin: 0;
+      background:
+        radial-gradient(900px 520px at 88% -4%, rgba(255, 214, 10, .2), transparent 62%),
+        radial-gradient(700px 520px at -8% 55%, rgba(255, 214, 10, .09), transparent 62%),
+        repeating-linear-gradient(135deg, rgba(255, 214, 10, .045) 0 2px, transparent 2px 26px),
+        var(--negro);
+      color: var(--hueso);
+      font: 18px "Barlow", Arial, sans-serif;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--hueso);
+      outline-offset: 3px;
+    }
+
+    header {
+      position: relative;
+      padding: 56px 20px 34px;
+      text-align: center;
+    }
+
+    .cuenta-controles {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .cuenta-controles button {
+      padding: 9px 14px;
+      border: 1px solid var(--amarillo);
+      background: transparent;
+      color: var(--hueso);
+      font: 600 16px "Barlow", Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .cuenta-controles button:last-child { background: var(--amarillo); color: var(--negro); }
+    .cuenta-controles button:hover { background: var(--amarillo-claro); color: var(--negro); }
+
+    header h1 {
+      position: relative;
+      isolation: isolate;
+      display: inline-block;
+      margin: 0;
+      color: var(--amarillo);
+      font: 400 clamp(56px, 14vw, 150px)/.95 "Anton", Impact, sans-serif;
+      letter-spacing: .01em;
+    }
+
+    header h1::before {
+      position: absolute;
+      z-index: -1;
+      top: clamp(5px, .9vw, 12px);
+      left: clamp(5px, .9vw, 12px);
+      color: transparent;
+      content: attr(data-texto);
+      opacity: .55;
+      -webkit-text-stroke: 2px var(--amarillo);
+    }
+
+    header p { margin: 20px auto 0; color: var(--gris); font-size: clamp(18px, 2.4vw, 22px); }
+
+    .ventanas {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 clamp(14px, 4vw, 56px);
+      padding: 0 12px;
+      border-top: 1px solid #262626;
+      border-bottom: 3px solid var(--amarillo);
+      background: rgba(0, 0, 0, .92);
+      backdrop-filter: blur(8px);
+    }
+
+    .ventanas a {
+      position: relative;
+      padding: 16px 4px;
+      color: var(--hueso);
+      font: 700 24px "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: .04em;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+
+    .ventanas a::after {
+      position: absolute;
+      right: 4px;
+      bottom: 9px;
+      left: 4px;
+      height: 3px;
+      background: var(--amarillo);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+
+    .ventanas a:hover, .ventanas a[aria-current="page"] { color: var(--amarillo); }
+    .ventanas a:hover::after, .ventanas a[aria-current="page"]::after { transform: scaleX(1); }
+    main { flex: 1; }
+
+    .intro, .catalogo, .consejo {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 44px clamp(16px, 4vw, 60px) 28px;
+    }
+
+    .intro h2, .catalogo h2, .consejo h2 {
+      margin: 0 0 10px;
+      font: 400 clamp(34px, 5.5vw, 60px)/1.05 "Anton", Impact, sans-serif;
+    }
+
+    .intro p, .catalogo-intro { max-width: 65ch; margin: 0; color: var(--gris); }
+
+    .filtros { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 30px; }
+
+    .filtros button {
+      padding: 10px 18px;
+      border: 1px solid var(--amarillo);
+      background: transparent;
+      color: var(--hueso);
+      font: 700 17px "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: color .2s, background .2s;
+    }
+
+    .filtros button:hover, .filtros button[aria-pressed="true"] { background: var(--amarillo); color: var(--negro); }
+
+    .ejercicios-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+
+    .grupo-ejercicios {
+      overflow: hidden;
+      background: var(--carbon);
+      box-shadow: 8px 8px 0 var(--amarillo);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .grupo-ejercicios:hover { transform: translateY(-7px); box-shadow: 12px 14px 0 var(--amarillo); }
+    .grupo-contenido { padding: 20px; }
+
+    .grupo-etiqueta {
+      display: inline-block;
+      margin-bottom: 8px;
+      color: var(--amarillo);
+      font: 700 16px "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .grupo-cabecera {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .grupo-ejercicios h3 { margin: 0; color: var(--hueso); font: 700 30px "Barlow Condensed", "Arial Narrow", sans-serif; }
+    .grupo-cantidad { color: var(--gris); font-size: 15px; white-space: nowrap; }
+
+    .lista-ejercicios {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .lista-ejercicios li {
+      border-top: 1px solid #383838;
+    }
+
+    .ejercicio-enlace {
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 10px 0;
+      border: 0;
+      background: transparent;
+      color: var(--gris);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.35;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .ejercicio-enlace::before { margin-right: 8px; color: var(--amarillo); content: "›"; font-weight: 700; }
+    .ejercicio-enlace:hover { color: var(--amarillo); }
+    .ejercicio-enlace:focus-visible { position: relative; z-index: 1; }
+    .grupo-ejercicios[hidden] { display: none; }
+    .consejo { margin-bottom: 52px; padding-top: 28px; }
+
+    .consejo-contenido {
+      padding: clamp(24px, 5vw, 42px);
+      border-left: 5px solid var(--amarillo);
+      background: var(--carbon);
+    }
+
+    .consejo h2 { font-size: clamp(30px, 4vw, 44px); }
+    .consejo p { max-width: 70ch; margin: 0; color: var(--gris); }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 36px;
+      padding: 24px 20px;
+      background: var(--amarillo);
+      color: var(--negro);
+      font: 700 20px "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: .03em;
+    }
+
+    footer p { margin: 0; }
+    dialog { width: min(420px, calc(100% - 32px)); padding: 28px; border: 1px solid var(--amarillo); background: var(--carbon); color: var(--hueso); box-shadow: 8px 8px 0 var(--amarillo); }
+    dialog::backdrop { background: rgba(0, 0, 0, .78); }
+    .dialogo-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .dialogo-cabecera h2 { margin: 0; color: var(--amarillo); font: 700 26px "Barlow Condensed", sans-serif; }
+    .cuenta-cerrar { border: 0; background: transparent; color: var(--hueso); font-size: 28px; cursor: pointer; }
+    .cuenta-formulario { display: grid; gap: 14px; }
+    .cuenta-formulario label { display: grid; gap: 6px; font-size: 16px; }
+    .cuenta-formulario label[hidden] { display: none; }
+    .cuenta-formulario input { width: 100%; padding: 11px; border: 1px solid var(--gris); background: var(--negro); color: var(--hueso); font: inherit; }
+    .cuenta-formulario [type="submit"] { padding: 12px; border: 0; background: var(--amarillo); color: var(--negro); font-weight: 700; cursor: pointer; }
+    .cuenta-aviso { margin: 18px 0 0; color: var(--gris); font-size: 14px; }
+
+    .detalle-dialogo {
+      width: min(940px, calc(100% - 28px));
+      max-width: none;
+      max-height: min(90vh, 900px);
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--amarillo);
+      background: var(--carbon);
+      color: var(--hueso);
+      box-shadow: 12px 12px 0 var(--amarillo);
+    }
+
+    .detalle-dialogo::backdrop { background: rgba(0, 0, 0, .86); backdrop-filter: blur(5px); }
+
+    .detalle-cabecera {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 26px;
+      border-bottom: 1px solid #383838;
+      background: rgba(22, 22, 22, .97);
+    }
+
+    .detalle-cabecera h2 { margin: 3px 0 0; color: var(--hueso); font: 400 clamp(30px, 5vw, 46px)/1.05 "Anton", Impact, sans-serif; }
+    .detalle-categoria { color: var(--amarillo); font: 700 15px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .detalle-cerrar { flex: 0 0 auto; width: 42px; height: 42px; border: 1px solid var(--amarillo); background: transparent; color: var(--hueso); font-size: 28px; line-height: 1; cursor: pointer; }
+    .detalle-cerrar:hover { background: var(--amarillo); color: var(--negro); }
+
+    .detalle-contenido {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 28px;
+      padding: 26px;
+    }
+
+    .demostracion {
+      overflow: hidden;
+      border: 1px solid #383838;
+      background: var(--negro);
+    }
+
+    .ilustracion-ejercicio {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #f0f0ec;
+    }
+
+    .ilustracion-ejercicio .panel { fill: #f2f2ef; stroke: #d3d3cc; stroke-width: 2; }
+    .ilustracion-ejercicio .rejilla { fill: url(#rejilla-ilustracion); opacity: .48; }
+    .ilustracion-ejercicio .contorno { fill: none; stroke: #18243a; stroke-linecap: round; stroke-linejoin: round; stroke-width: 12; }
+    .ilustracion-ejercicio .piel { fill: none; stroke: #f2c8a9; stroke-linecap: round; stroke-linejoin: round; stroke-width: 10; }
+    .ilustracion-ejercicio .ropa { fill: #f5f4ed; stroke: #18243a; stroke-linejoin: round; stroke-width: 3; }
+    .ilustracion-ejercicio .pantalon { fill: #17365e; stroke: #18243a; stroke-linejoin: round; stroke-width: 3; }
+    .ilustracion-ejercicio .pelo { fill: #303344; stroke: #18243a; stroke-width: 2; }
+    .ilustracion-ejercicio .equipo { fill: #62656c; stroke: #18243a; stroke-linejoin: round; stroke-width: 3; }
+    .ilustracion-ejercicio .banco { fill: #aeb1b5; stroke: #18243a; stroke-linejoin: round; stroke-width: 3; }
+    .ilustracion-ejercicio .suelo { stroke: #c3c4c0; stroke-width: 3; }
+    .ilustracion-ejercicio .etiqueta-fase { fill: #18243a; font: 700 15px "Barlow Condensed", sans-serif; letter-spacing: 1.5px; }
+
+    .detalle-instrucciones h3 { margin: 0 0 12px; color: var(--amarillo); font: 700 25px "Barlow Condensed", sans-serif; }
+    .detalle-instrucciones ol { display: grid; gap: 12px; margin: 0; padding-left: 24px; }
+    .detalle-instrucciones li { padding-left: 4px; color: var(--hueso); line-height: 1.45; }
+    .detalle-instrucciones li::marker { color: var(--amarillo); font-weight: 700; }
+    .detalle-seguridad { margin: 20px 0 0; padding: 14px 16px; border-left: 3px solid var(--amarillo); background: #101010; color: var(--gris); font-size: 15px; line-height: 1.45; }
+
+    @media (max-width: 800px) {
+      .ejercicios-grid { grid-template-columns: 1fr; gap: 18px; }
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 40px 16px 26px; }
+      .cuenta-controles { position: static; justify-content: center; margin-bottom: 18px; }
+      .ventanas a { padding: 13px 3px; font-size: 21px; }
+      .intro, .catalogo, .consejo { padding: 32px 14px 20px; }
+      .filtros { gap: 8px; margin: 22px 0 24px; }
+      .filtros button { padding: 9px 13px; }
+      .lista-ejercicios { grid-template-columns: 1fr; }
+      .detalle-contenido { grid-template-columns: 1fr; gap: 22px; padding: 16px; }
+      .detalle-cabecera { padding: 18px 16px; }
+      .ilustracion-ejercicio { min-height: 180px; }
+      .consejo { margin-bottom: 38px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="cuenta-controles" aria-label="Acceso a la cuenta">
+      <button type="button" data-cuenta-vista="registro">Crear cuenta</button>
+      <button type="button" data-cuenta-vista="inicio">Iniciar sesión</button>
+    </div>
+    <h1 data-texto="Ejercicios">Ejercicios</h1>
+    <p>Muévete con intención. Entrena a tu manera.</p>
+  </header>
+
+  <dialog id="cuenta-dialogo" aria-labelledby="cuenta-titulo">
+    <div class="dialogo-cabecera">
+      <h2 id="cuenta-titulo"></h2>
+      <button class="cuenta-cerrar" type="button" aria-label="Cerrar ventana">&times;</button>
+    </div>
+    <form class="cuenta-formulario">
+      <label id="campo-nombre" hidden>Nombre<input name="nombre" autocomplete="name"></label>
+      <label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+      <label>Contraseña<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button type="submit"></button>
+    </form>
+    <p class="cuenta-aviso" aria-live="polite">Demostración: el formulario aún no está conectado a un sistema de cuentas.</p>
+  </dialog>
+
+  <dialog class="detalle-dialogo" id="detalle-ejercicio" aria-labelledby="detalle-titulo">
+    <div class="detalle-cabecera">
+      <div>
+        <span class="detalle-categoria" id="detalle-categoria"></span>
+        <h2 id="detalle-titulo"></h2>
+      </div>
+      <button class="detalle-cerrar" type="button" aria-label="Cerrar explicación">&times;</button>
+    </div>
+    <div class="detalle-contenido">
+      <div>
+        <div class="demostracion" id="demostracion">
+          <div id="ilustracion-ejercicio"></div>
+        </div>
+      </div>
+      <div class="detalle-instrucciones">
+        <h3>Cómo hacerlo</h3>
+        <ol id="detalle-pasos"></ol>
+        <p class="detalle-seguridad">Muévete sin dolor y con control. Empieza con una variante sencilla o poco peso; si no tienes claro cómo realizar el ejercicio, pide orientación a un profesional.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <nav class="ventanas" aria-label="Navegación principal">
+    <a href="fitnessSport.html">Inicio</a>
+    <a href="ejercicios.html" aria-current="page">Ejercicios</a>
+    <a href="rutinas.html">Rutinas</a>
+    <a href="alimentacion.html">Alimentación</a>
+    <a href="contacto.html">Contacto</a>
+  </nav>
+
+  <main>
+    <section class="intro" aria-labelledby="titulo-intro">
+      <h2 id="titulo-intro">Encuentra tu próximo movimiento</h2>
+      <p>Explora ejercicios para todo el cuerpo y elige una opción que se adapte a tu nivel. Prioriza una técnica controlada y aumenta la dificultad poco a poco.</p>
+    </section>
+
+    <section class="catalogo" aria-labelledby="titulo-catalogo">
+      <h2 id="titulo-catalogo">Catálogo de ejercicios</h2>
+      <p class="catalogo-intro">Explora los ejercicios por grupo muscular o tipo de entrenamiento y encuentra nuevas ideas para tu sesión.</p>
+      <div class="filtros" role="group" aria-label="Filtrar ejercicios">
+        <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-filtro="pecho" aria-pressed="false">Pecho</button>
+        <button type="button" data-filtro="espalda" aria-pressed="false">Espalda</button>
+        <button type="button" data-filtro="hombros" aria-pressed="false">Hombros</button>
+        <button type="button" data-filtro="piernas" aria-pressed="false">Piernas</button>
+        <button type="button" data-filtro="core" aria-pressed="false">Core</button>
+        <button type="button" data-filtro="cardio" aria-pressed="false">Cardio</button>
+      </div>
+
+      <div class="ejercicios-grid" aria-live="polite">
+        <article class="grupo-ejercicios" data-categoria="pecho">
+          <div class="grupo-contenido">
+            <span class="grupo-etiqueta">Fuerza · tren superior</span>
+            <div class="grupo-cabecera"><h3>Pecho</h3><span class="grupo-cantidad">10 ejercicios</span></div>
+            <ul class="lista-ejercicios">
+              <li>Press de banca plano (barra o mancuernas)</li>
+              <li>Press inclinado (barra o mancuernas)</li>
+              <li>Press declinado</li>
+              <li>Aperturas con mancuernas</li>
+              <li>Aperturas en polea (cruces de poleas)</li>
+              <li>Peck deck / máquina de aperturas</li>
+              <li>Press en máquina</li>
+              <li>Flexiones (push-ups)</li>
+              <li>Fondos en paralelas (enfocados al pecho)</li>
+              <li>Pullover con mancuerna</li>
+            </ul>
+          </div>
+        </article>
+        <article class="grupo-ejercicios" data-categoria="espalda">
+          <div class="grupo-contenido">
+            <span class="grupo-etiqueta">Fuerza · tren superior</span>
+            <div class="grupo-cabecera"><h3>Espalda</h3><span class="grupo-cantidad">12 ejercicios</span></div>
+            <ul class="lista-ejercicios">
+              <li>Dominadas (pronas, supinas o neutras)</li>
+              <li>Jalón al pecho</li>
+              <li>Remo con barra</li>
+              <li>Remo con mancuerna a una mano</li>
+              <li>Remo en polea baja (sentado)</li>
+              <li>Remo en máquina</li>
+              <li>Remo en T</li>
+              <li>Peso muerto</li>
+              <li>Pullover en polea alta</li>
+              <li>Hiperextensiones (lumbares)</li>
+              <li>Face pull (espalda alta y deltoides posterior)</li>
+              <li>Encogimientos de hombros (trapecio)</li>
+            </ul>
+          </div>
+        </article>
+        <article class="grupo-ejercicios" data-categoria="hombros">
+          <div class="grupo-contenido">
+            <span class="grupo-etiqueta">Fuerza · tren superior</span>
+            <div class="grupo-cabecera"><h3>Hombros</h3><span class="grupo-cantidad">9 ejercicios</span></div>
+            <ul class="lista-ejercicios">
+              <li>Press militar (barra o mancuernas)</li>
+              <li>Press Arnold</li>
+              <li>Elevaciones laterales</li>
+              <li>Elevaciones frontales</li>
+              <li>Pájaros / elevaciones posteriores</li>
+              <li>Face pull</li>
+              <li>Remo al mentón</li>
+              <li>Press en máquina de hombros</li>
+              <li>Elevaciones laterales en polea</li>
+            </ul>
+          </div>
+        </article>
+        <article class="grupo-ejercicios" data-categoria="piernas">
+          <div class="grupo-contenido">
+            <span class="grupo-etiqueta">Fuerza · tren inferior</span>
+            <div class="grupo-cabecera"><h3>Piernas</h3><span class="grupo-cantidad">12 ejercicios</span></div>
+            <ul class="lista-ejercicios">
+              <li>Sentadilla</li>
+              <li>Prensa de piernas</li>
+              <li>Zancadas</li>
+              <li>Sentadilla búlgara</li>
+              <li>Peso muerto rumano</li>
+              <li>Hip thrust</li>
+              <li>Puente de glúteos</li>
+              <li>Curl femoral en máquina</li>
+              <li>Extensión de piernas en máquina</li>
+              <li>Elevación de gemelos de pie</li>
+              <li>Step-up al cajón</li>
+              <li>Abducción de cadera en máquina</li>
+            </ul>
+          </div>
+        </article>
+        <article class="grupo-ejercicios" data-categoria="core">
+          <div class="grupo-contenido">
+            <span class="grupo-etiqueta">Estabilidad y abdomen</span>
+            <div class="grupo-cabecera"><h3>Core</h3><span class="grupo-cantidad">14 ejercicios</span></div>
+            <ul class="lista-ejercicios">
+              <li>Plancha frontal</li>
+              <li>Plancha lateral</li>
+              <li>Crunch abdominal</li>
+              <li>Elevación de piernas (tumbado o colgado)</li>
+              <li>Rueda abdominal</li>
+              <li>Russian twist</li>
+              <li>Mountain climbers</li>
+              <li>Bicicleta abdominal</li>
+              <li>Crunch en polea alta</li>
+              <li>Leñador (woodchop) en polea</li>
+              <li>Dead bug</li>
+              <li>Bird dog</li>
+              <li>Hollow hold</li>
+              <li>Pallof press</li>
+            </ul>
+          </div>
+        </article>
+        <article class="grupo-ejercicios" data-categoria="cardio">
+          <div class="grupo-contenido">
+            <span class="grupo-etiqueta">Resistencia y acondicionamiento</span>
+            <div class="grupo-cabecera"><h3>Cardio</h3><span class="grupo-cantidad">13 ejercicios</span></div>
+            <ul class="lista-ejercicios">
+              <li>Correr (cinta o aire libre)</li>
+              <li>Caminata en cinta inclinada</li>
+              <li>Bicicleta estática o de calle</li>
+              <li>Elíptica</li>
+              <li>Remo en máquina</li>
+              <li>Saltar a la comba</li>
+              <li>Natación</li>
+              <li>Escaladora (stairmaster)</li>
+              <li>Burpees</li>
+              <li>HIIT (intervalos de alta intensidad)</li>
+              <li>Sprints</li>
+              <li>Battle ropes</li>
+              <li>Jumping jacks</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="consejo" aria-labelledby="titulo-consejo">
+      <div class="consejo-contenido">
+        <h2 id="titulo-consejo">La técnica va primero</h2>
+        <p>Calienta antes de entrenar, ajusta las repeticiones a tu nivel y descansa entre series. Si un movimiento te provoca dolor, detente y consulta con un profesional.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <p>© 2026 Fitness Sport</p>
+    <p>Entrena, come bien y descansa.</p>
+  </footer>
+
+  <script>
+    const detallesEjercicios = {
+      "Press de banca plano (barra o mancuernas)": {
+        movimiento: "press",
+        pasos: ["Túmbate en el banco con los pies firmes en el suelo. Coloca las manos algo más abiertas que los hombros y mantén las muñecas alineadas con los antebrazos.", "Baja la barra o las mancuernas despacio hacia la mitad del pecho, con los codos ligeramente por debajo de los hombros.", "Empuja hacia arriba sin rebotar ni bloquear bruscamente los codos. Exhala al empujar e inspira al bajar; usa un peso que puedas controlar."]
+      },
+      "Press inclinado (barra o mancuernas)": {
+        movimiento: "press",
+        pasos: ["Ajusta el respaldo del banco a una inclinación moderada y apoya bien la espalda y los pies.", "Con las manos algo más abiertas que los hombros, baja el peso controladamente hacia la parte alta del pecho.", "Empuja hacia arriba sin juntar los hombros con las orejas. Exhala al subir y evita arquear excesivamente la zona lumbar."]
+      },
+      "Press declinado": {
+        movimiento: "press",
+        pasos: ["Asegura los pies en el banco declinado y apoya la espalda de forma estable. Si no conoces el montaje, pide ayuda.", "Sujeta la barra o las mancuernas con control y bájalas hacia la parte baja del pecho, manteniendo las muñecas rectas.", "Empuja hacia arriba sin rebotes ni bloqueos bruscos. Exhala al empujar y no entrenes solo con cargas que no puedas retirar con seguridad."]
+      },
+      "Aperturas con mancuernas": {
+        movimiento: "elevacion",
+        pasos: ["Túmbate en un banco con los pies apoyados y las mancuernas sobre el pecho. Mantén una pequeña flexión de codos.", "Abre los brazos hacia los lados en un arco cómodo, hasta notar un estiramiento suave en el pecho; no fuerces el hombro.", "Cierra el arco para volver arriba sin chocar las mancuernas. Conserva la misma flexión de codos y controla ambas fases."]
+      },
+      "Aperturas en polea (cruces de poleas)": {
+        movimiento: "elevacion",
+        pasos: ["Colócate entre las poleas con un pie ligeramente adelantado y el tronco estable. Sujeta las asas con los codos suavemente flexionados.", "Lleva las manos en un arco hacia delante hasta juntarlas frente al pecho, sin encoger los hombros.", "Vuelve despacio a la posición inicial, dejando que el pecho se estire sin perder el control de las poleas."]
+      },
+      "Peck deck / máquina de aperturas": {
+        movimiento: "elevacion",
+        pasos: ["Ajusta el asiento para que las asas queden aproximadamente a la altura del pecho. Apoya la espalda y mantén los hombros relajados.", "Junta las almohadillas o asas delante del pecho con un movimiento suave, sin golpear la máquina.", "Regresa lentamente hasta un estiramiento cómodo. No dejes que el peso descanse entre repeticiones."]
+      },
+      "Press en máquina": {
+        movimiento: "press",
+        pasos: ["Ajusta asiento y agarres para que las manos queden a la altura del pecho. Apoya espalda, cabeza y pies.", "Empuja las asas hacia delante sin despegar la espalda del respaldo ni bloquear los codos.", "Vuelve lentamente hasta que los codos queden algo detrás del tronco, solo si resulta cómodo. Exhala al empujar."]
+      },
+      "Flexiones (push-ups)": {
+        movimiento: "press",
+        pasos: ["Apoya las manos un poco más abiertas que los hombros y extiende las piernas. Mantén cabeza, espalda y cadera alineadas; apoya las rodillas para hacer una variante más fácil.", "Flexiona los codos y baja el pecho hacia el suelo manteniendo el abdomen activo y los codos en diagonal, no totalmente abiertos.", "Empuja el suelo para volver arriba sin hundir la cadera. Exhala al subir y detente si pierdes la alineación."]
+      },
+      "Fondos en paralelas (enfocados al pecho)": {
+        movimiento: "press",
+        pasos: ["Sujétate a las barras con los brazos extendidos y los hombros alejados de las orejas. Inclina ligeramente el torso hacia delante.", "Flexiona los codos y baja solo hasta una profundidad cómoda para tus hombros, manteniendo el control.", "Empuja las barras para volver arriba sin balancearte ni bloquear bruscamente los codos. Usa una máquina asistida si lo necesitas."]
+      },
+      "Pullover con mancuerna": {
+        movimiento: "tiron",
+        pasos: ["Túmbate en el banco con la mancuerna sujeta con ambas manos sobre el pecho. Mantén costillas y abdomen controlados.", "Con los codos ligeramente flexionados, lleva la mancuerna detrás de la cabeza hasta donde puedas sin arquear la espalda.", "Vuelve llevando el peso sobre el pecho. Haz un recorrido cómodo y evita doblar y estirar los codos durante la repetición."]
+      },
+      "Dominadas (pronas, supinas o neutras)": {
+        movimiento: "tiron",
+        pasos: ["Agarra la barra con la variante de manos elegida y deja que el cuerpo cuelgue con control, sin balanceo.", "Activa la espalda y lleva los codos hacia abajo para elevar el cuerpo. Acerca el pecho a la barra hasta donde llegues con buena técnica.", "Baja lentamente hasta extender los brazos sin soltarte de golpe. Usa una banda o máquina asistida si aún no puedes hacerlas completas."]
+      },
+      "Jalón al pecho": {
+        movimiento: "tiron",
+        pasos: ["Siéntate y ajusta el apoyo sobre los muslos. Sujeta la barra algo más abierta que los hombros y mantén el torso erguido.", "Lleva la barra hacia la parte alta del pecho dirigiendo los codos hacia abajo. No tires con impulso ni detrás de la nuca.", "Estira los brazos de forma controlada mientras la polea sube. Exhala al tirar y conserva el tronco estable."]
+      },
+      "Remo con barra": {
+        movimiento: "tiron",
+        pasos: ["Coloca los pies al ancho de las caderas y flexiona ligeramente las rodillas. Inclina el tronco desde la cadera con la espalda neutra.", "Lleva la barra hacia el abdomen acercando los codos al cuerpo, sin redondear la espalda ni sacudir el torso.", "Baja la barra despacio hasta extender los brazos. Mantén el abdomen firme y reduce el peso si no puedes conservar la postura."]
+      },
+      "Remo con mancuerna a una mano": {
+        movimiento: "tiron",
+        pasos: ["Apoya una mano y una rodilla en un banco, con la espalda larga y estable. Deja la mancuerna bajo el hombro libre.", "Lleva el codo hacia la cadera y acerca la mancuerna al costado sin girar el tronco.", "Baja el peso lentamente hasta extender el brazo. Completa las repeticiones y cambia de lado."]
+      },
+      "Remo en polea baja (sentado)": {
+        movimiento: "tiron",
+        pasos: ["Siéntate con los pies apoyados y las rodillas ligeramente flexionadas. Sujeta el agarre y alarga la espalda sin encorvarte.", "Lleva el agarre hacia el abdomen, acercando los codos al cuerpo y juntando suavemente los omóplatos.", "Extiende los brazos poco a poco, dejando que los hombros avancen sin redondear la espalda ni balancear el torso."]
+      },
+      "Remo en máquina": {
+        movimiento: "tiron",
+        pasos: ["Ajusta asiento y apoyo del pecho para que puedas alcanzar las asas sin encorvar la espalda. Planta los pies firmemente.", "Tira de las asas hacia el torso, guiando los codos atrás y manteniendo los hombros bajos.", "Devuelve las asas con control hasta extender los brazos. Ajusta la carga si necesitas impulso."]
+      },
+      "Remo en T": {
+        movimiento: "tiron",
+        pasos: ["Colócate sobre la máquina con los pies firmes y el pecho apoyado si hay soporte. Sujeta el agarre manteniendo la espalda neutra.", "Lleva el peso hacia el torso dirigiendo los codos atrás, sin elevar los hombros ni despegar el pecho del apoyo.", "Baja lentamente el peso hasta estirar los brazos. Evita tirones y usa un recorrido cómodo."]
+      },
+      "Peso muerto": {
+        movimiento: "bisagra",
+        pasos: ["Coloca los pies bajo la barra, aproximadamente al ancho de las caderas. Flexiona cadera y rodillas para agarrarla con la espalda neutra.", "Empuja el suelo con los pies y extiende caderas y rodillas a la vez; mantén la barra cerca del cuerpo y el abdomen firme.", "Lleva la cadera atrás y flexiona las rodillas para apoyar la barra con control. Aprende primero con poca carga y, si puedes, supervisión."]
+      },
+      "Pullover en polea alta": {
+        movimiento: "tiron",
+        pasos: ["Ponte frente a la polea alta con los pies estables y el torso ligeramente inclinado. Sujeta la barra o cuerda con los brazos casi extendidos.", "Lleva el agarre en arco hacia los muslos moviendo los hombros, no la zona lumbar.", "Vuelve despacio a la posición inicial sin dejar que la carga tire de tus hombros. Mantén una ligera flexión de codos."]
+      },
+      "Hiperextensiones (lumbares)": {
+        movimiento: "bisagra",
+        pasos: ["Ajusta el banco para que el borde quede bajo la cadera y los pies estén bien sujetos. Mantén el cuello alineado con la espalda.", "Inclina el tronco desde la cadera hasta un estiramiento cómodo, sin redondear la espalda.", "Eleva el torso hasta quedar alineado con las piernas; no hiperextiendas ni arquees la zona lumbar. Empieza sin peso."]
+      },
+      "Face pull (espalda alta y deltoides posterior)": {
+        movimiento: "tiron",
+        pasos: ["Coloca una cuerda a la altura de la cara y sujeta sus extremos. Da un paso atrás con el torso erguido y los hombros relajados.", "Tira de la cuerda hacia la cara separando las manos y llevando los codos hacia los lados.", "Regresa lentamente sin adelantar la cabeza ni arquear la espalda. Mantén una carga ligera que puedas controlar."]
+      },
+      "Encogimientos de hombros (trapecio)": {
+        movimiento: "elevacion",
+        pasos: ["Sujeta las mancuernas a los lados con los brazos extendidos y la espalda recta. Mantén el cuello relajado.", "Eleva los hombros hacia las orejas en línea recta, sin girarlos ni impulsarte con las piernas.", "Bájalos despacio hasta la posición inicial. Evita cargas que te obliguen a balancearte."]
+      },
+      "Press militar (barra o mancuernas)": {
+        movimiento: "press",
+        pasos: ["De pie o sentado, coloca las manos a la altura de los hombros. Activa abdomen y glúteos para estabilizar el tronco.", "Empuja el peso por encima de la cabeza siguiendo un recorrido cómodo, sin arquear la zona lumbar.", "Baja lentamente hasta la altura de los hombros. Exhala al empujar y usa un peso que controles."]
+      },
+      "Press Arnold": {
+        movimiento: "press",
+        pasos: ["Siéntate con la espalda apoyada y las mancuernas delante del pecho, palmas hacia ti y codos flexionados.", "Empuja las mancuernas hacia arriba mientras giras las palmas para que miren al frente al extender los brazos.", "Baja invirtiendo el giro hasta volver frente al pecho. Hazlo despacio, sin forzar el hombro ni arquear la espalda."]
+      },
+      "Elevaciones laterales": {
+        movimiento: "elevacion",
+        pasos: ["De pie, sujeta mancuernas ligeras a los lados con los codos ligeramente flexionados. Mantén el tronco estable.", "Eleva los brazos hacia los lados hasta aproximadamente la altura de los hombros, con las manos relajadas.", "Baja lentamente. No te impulses ni encojas los hombros; reduce el peso si pierdes el control."]
+      },
+      "Elevaciones frontales": {
+        movimiento: "elevacion",
+        pasos: ["Sujeta mancuernas delante de los muslos con las palmas hacia el cuerpo y una ligera flexión de codos.", "Eleva los brazos al frente hasta la altura de los hombros, manteniendo el abdomen activo y el torso quieto.", "Baja despacio a la posición inicial. Evita balancearte y no subas más alto si molesta el hombro."]
+      },
+      "Pájaros / elevaciones posteriores": {
+        movimiento: "elevacion",
+        pasos: ["Inclina el torso desde la cadera con la espalda neutra y las rodillas suavemente flexionadas. Deja las mancuernas bajo los hombros.", "Abre los brazos hacia los lados con una pequeña flexión de codos, acercando suavemente los omóplatos.", "Baja con control sin encorvar la espalda. Empieza con poco peso para evitar impulso."]
+      },
+      "Face pull": {
+        movimiento: "tiron",
+        pasos: ["Ajusta la cuerda a la altura de la cara y sujeta los extremos. Colócate estable con el abdomen activo.", "Lleva las manos hacia los lados de la cara y separa la cuerda, dirigiendo los codos hacia fuera.", "Vuelve lentamente con los hombros bajos. No tires con la espalda arqueada ni uses una carga excesiva."]
+      },
+      "Remo al mentón": {
+        movimiento: "tiron",
+        pasos: ["Sujeta una barra o mancuernas delante de los muslos con un agarre cómodo y las manos relativamente juntas.", "Eleva el peso cerca del cuerpo flexionando los codos, solo hasta una altura que no moleste los hombros.", "Baja lentamente hasta extender los brazos. Si notas pinzamiento, reduce el recorrido o elige otro ejercicio."]
+      },
+      "Press en máquina de hombros": {
+        movimiento: "press",
+        pasos: ["Ajusta el asiento para que las asas queden a la altura de los hombros. Apoya la espalda y los pies.", "Empuja las asas hacia arriba sin arquear la zona lumbar ni encoger los hombros.", "Baja con control hasta la posición inicial, sin dejar que las placas choquen. Elige una carga cómoda."]
+      },
+      "Elevaciones laterales en polea": {
+        movimiento: "elevacion",
+        pasos: ["Colócate de lado junto a una polea baja y sujeta el agarre con la mano alejada de la máquina. Mantén el cuerpo erguido.", "Eleva el brazo hacia el lado hasta la altura del hombro con una ligera flexión del codo.", "Regresa despacio y conserva el torso quieto. Usa poca carga y repite con el otro brazo."]
+      },
+      "Plancha frontal": {
+        movimiento: "plancha",
+        pasos: ["Apoya antebrazos y puntas de los pies, con los codos debajo de los hombros. Para facilitarla, apoya las rodillas.", "Eleva la cadera para formar una línea recta desde la cabeza hasta los talones. Aprieta suavemente abdomen y glúteos.", "Respira con normalidad y mantén la postura solo mientras no se hunda la cadera ni se arquee la espalda."]
+      },
+      "Plancha lateral": {
+        movimiento: "plancha",
+        pasos: ["Túmbate de lado y apoya el antebrazo debajo del hombro. Apila las piernas o flexiona las rodillas para una variante más fácil.", "Eleva la cadera hasta alinear hombros, cadera y piernas. Mantén el abdomen activo y evita girar el tronco.", "Respira sin contener el aire y cambia de lado. Termina la posición antes de que la cadera caiga."]
+      },
+      "Crunch abdominal": {
+        movimiento: "core",
+        pasos: ["Túmbate boca arriba con las rodillas flexionadas y los pies apoyados. Coloca las manos suavemente junto a la cabeza o sobre el pecho.", "Acerca las costillas a la pelvis elevando ligeramente los hombros; no tires del cuello ni te sientes por completo.", "Baja lentamente hasta apoyar los hombros. Exhala al subir y mantén la zona lumbar cómoda."]
+      },
+      "Elevación de piernas (tumbado o colgado)": {
+        movimiento: "core",
+        pasos: ["Tumbado: apoya la espalda y coloca las manos junto al cuerpo. Colgado: sujétate de forma segura sin balancearte.", "Eleva las piernas con las rodillas algo flexionadas si lo necesitas y mantén el abdomen firme; evita arquear la espalda.", "Baja despacio hasta donde controles el movimiento. En la variante colgada, evita el impulso y empieza con rodillas flexionadas."]
+      },
+      "Rueda abdominal": {
+        movimiento: "plancha",
+        pasos: ["Arrodíllate sobre una superficie acolchada, sujeta la rueda y activa abdomen y glúteos. Mantén la espalda neutra.", "Desliza la rueda hacia delante lentamente hasta donde puedas sin que la zona lumbar se hunda.", "Tira de la rueda para regresar usando el abdomen, no solo los brazos. Reduce el recorrido si no puedes mantener la postura."]
+      },
+      "Russian twist": {
+        movimiento: "giro",
+        pasos: ["Siéntate con las rodillas flexionadas y el torso ligeramente inclinado, manteniendo la espalda larga. Apoya los pies para más estabilidad.", "Gira el tronco suavemente de un lado al otro, moviendo hombros y caja torácica juntos; no tires solo con los brazos.", "Mantén el abdomen activo y el movimiento controlado. Si usas peso, que sea ligero y no fuerces la zona lumbar."]
+      },
+      "Mountain climbers": {
+        movimiento: "carrera",
+        pasos: ["Empieza en posición de plancha alta con las manos debajo de los hombros y el cuerpo alineado.", "Lleva una rodilla hacia el pecho y vuelve a extenderla; alterna las piernas sin rebotar la cadera.", "Elige un ritmo que te permita mantener la espalda estable. Reduce la velocidad si la cadera se balancea."]
+      },
+      "Bicicleta abdominal": {
+        movimiento: "core",
+        pasos: ["Túmbate boca arriba, eleva las piernas con las rodillas flexionadas y coloca las manos suavemente junto a la cabeza.", "Acerca un hombro hacia la rodilla contraria mientras extiendes la otra pierna; gira el tronco, no tires del cuello.", "Alterna los lados con control y mantén la zona lumbar cómoda. Puedes apoyar la cabeza si lo necesitas."]
+      },
+      "Crunch en polea alta": {
+        movimiento: "core",
+        pasos: ["Arrodíllate frente a la polea alta y sujeta la cuerda junto a la cabeza. Mantén la cadera estable.", "Acerca las costillas hacia la pelvis flexionando el tronco; los brazos acompañan, pero no tiran de la cuerda.", "Vuelve lentamente a la posición inicial sin dejar que el peso te arrastre. Usa una carga moderada."]
+      },
+      "Leñador (woodchop) en polea": {
+        movimiento: "giro",
+        pasos: ["Colócate de lado a una polea alta o baja y sujeta el agarre con ambas manos. Separa los pies para tener una base estable.", "Lleva las manos en diagonal a través del cuerpo mediante una rotación controlada del tronco y la cadera.", "Regresa lentamente y repite hacia el otro lado. Evita retorcer solo la zona lumbar o usar impulso."]
+      },
+      "Dead bug": {
+        movimiento: "core",
+        pasos: ["Túmbate boca arriba con brazos hacia el techo y caderas y rodillas flexionadas. Mantén la zona lumbar suavemente apoyada.", "Extiende despacio un brazo y la pierna contraria sin que la espalda se arquee.", "Vuelve al centro y alterna. Acorta el recorrido o mueve solo una extremidad si pierdes la posición."]
+      },
+      "Bird dog": {
+        movimiento: "plancha",
+        pasos: ["Colócate a cuatro apoyos con manos bajo hombros y rodillas bajo caderas. Mantén la espalda neutra.", "Extiende un brazo y la pierna contraria hasta alinearlos con el tronco, evitando que la cadera rote.", "Regresa con control y cambia de lado. Prioriza el equilibrio y la estabilidad sobre la altura de la pierna."]
+      },
+      "Hollow hold": {
+        movimiento: "plancha",
+        pasos: ["Túmbate boca arriba y activa el abdomen para acercar la zona lumbar al suelo. Empieza con las rodillas flexionadas.", "Eleva suavemente hombros y piernas. Extiende brazos y piernas solo hasta donde puedas mantener la espalda apoyada.", "Respira de forma continua y mantén la posición sin arquear la zona lumbar; flexiona más las rodillas si hace falta."]
+      },
+      "Pallof press": {
+        movimiento: "giro",
+        pasos: ["Colócate de lado a una polea o banda a la altura del pecho. Sujeta el agarre con ambas manos y separa los pies.", "Lleva las manos al frente y extiende los brazos, resistiendo el giro que intenta producir la banda.", "Mantén el tronco quieto, vuelve las manos al pecho con control y cambia de lado. Usa una resistencia manejable."]
+      },
+      "Correr (cinta o aire libre)": {
+        movimiento: "carrera",
+        pasos: ["Empieza con unos minutos de caminata y elige una velocidad o ruta adecuada a tu experiencia.", "Corre con el torso erguido, mirada al frente y zancada cómoda. Apoya los pies debajo del cuerpo sin forzar el ritmo.", "Mantén una intensidad que puedas sostener y reduce a caminata para terminar. En cinta, utiliza el sistema de seguridad."]
+      },
+      "Caminata en cinta inclinada": {
+        movimiento: "carrera",
+        pasos: ["Súbete con la cinta detenida, abróchate el clip de seguridad y selecciona una velocidad cómoda antes de aumentar la inclinación.", "Camina con pasos naturales, el torso erguido y sin colgarte de las barras.", "Baja la velocidad y la inclinación antes de detenerte. Ajusta ambas a tu condición física."]
+      },
+      "Bicicleta estática o de calle": {
+        movimiento: "carrera",
+        pasos: ["Ajusta el sillín para que la rodilla quede ligeramente flexionada cuando el pedal esté abajo. En bicicleta de calle, revisa frenos y casco.", "Pedalea sentado con el tronco relajado y las rodillas alineadas con los pies. Empieza con poca resistencia.", "Mantén un ritmo sostenible y reduce la intensidad al terminar. Detente si aparece dolor o mareo."]
+      },
+      "Elíptica": {
+        movimiento: "carrera",
+        pasos: ["Súbete con cuidado y sujeta las asas. Comienza con resistencia y velocidad bajas.", "Empuja y tira de los brazos si la máquina tiene asas móviles, manteniendo el torso erguido y las rodillas alineadas.", "Aumenta la intensidad gradualmente y reduce el ritmo antes de bajar de la máquina."]
+      },
+      "Remo en máquina": {
+        movimiento: "tiron",
+        pasos: ["Ajusta los apoyos de los pies y sujeta el mango. En la posición inicial, las rodillas están flexionadas y la espalda larga.", "Empuja primero con las piernas; después inclina ligeramente el torso y lleva el mango hacia la parte baja del pecho.", "Vuelve extendiendo los brazos, inclinando el torso y flexionando las rodillas en ese orden inverso. Mantén cada fase controlada."]
+      },
+      "Saltar a la comba": {
+        movimiento: "salto",
+        pasos: ["Ajusta la longitud de la cuerda y ponte sobre una superficie estable, con espacio alrededor.", "Gira la cuerda desde las muñecas y salta bajo, apoyando suavemente la parte delantera de los pies.", "Empieza con intervalos cortos y descansa si pierdes coordinación. No hace falta saltar alto."]
+      },
+      "Natación": {
+        movimiento: "carrera",
+        pasos: ["Elige un estilo que conozcas y nada en una zona supervisada, acorde a tu nivel. Entra al agua con calma.", "Mantén una respiración regular y movimientos relajados; evita competir con la distancia o la velocidad al empezar.", "Descansa en el borde cuando lo necesites. No nades solo ni en zonas sin vigilancia."]
+      },
+      "Escaladora (stairmaster)": {
+        movimiento: "carrera",
+        pasos: ["Súbete con cuidado y comienza a una velocidad baja. Sujeta las barras solo para equilibrarte.", "Sube apoyando el pie de forma estable y mantén el tronco erguido, sin colgar el peso de los brazos.", "Reduce el ritmo antes de bajar. Ajusta la velocidad para poder mantener el control."]
+      },
+      "Burpees": {
+        movimiento: "salto",
+        pasos: ["De pie, flexiona caderas y rodillas y coloca las manos en el suelo. Da un paso atrás con cada pie para llegar a una plancha; puedes evitar el salto.", "Mantén el cuerpo alineado. Lleva los pies de vuelta cerca de las manos, uno por uno si lo prefieres.", "Ponte de pie y añade un pequeño salto solo si te resulta cómodo. Mantén un ritmo controlado y adapta la variante."]
+      },
+      "HIIT (intervalos de alta intensidad)": {
+        movimiento: "salto",
+        pasos: ["Elige una actividad que ya conozcas, calienta varios minutos y define intervalos breves de esfuerzo y recuperación.", "Durante el intervalo activo trabaja a una intensidad exigente pero controlable, manteniendo la técnica.", "Recupérate con una pausa o actividad suave. El HIIT no es adecuado para todo el mundo: adapta la intensidad a tu condición."]
+      },
+      "Sprints": {
+        movimiento: "carrera",
+        pasos: ["Calienta caminando y trotando, y realiza algunas aceleraciones progresivas antes de correr rápido.", "Acelera en una distancia corta con el tronco estable y los brazos acompañando el movimiento; no empieces al máximo sin preparación.", "Camina y recupera por completo entre esfuerzos. Detente si notas dolor y aumenta la velocidad gradualmente."]
+      },
+      "Battle ropes": {
+        movimiento: "giro",
+        pasos: ["Sujeta un extremo de cada cuerda y colócate con los pies firmes, rodillas ligeramente flexionadas y abdomen activo.", "Mueve los brazos de forma alterna o simultánea para crear ondas, manteniendo hombros relajados y espalda estable.", "Empieza con intervalos cortos y descansa cuando la técnica se deteriore. Evita arquear la zona lumbar."]
+      },
+      "Jumping jacks": {
+        movimiento: "salto",
+        pasos: ["Ponte de pie con los pies juntos y los brazos a los lados. Mantén una ligera flexión en las rodillas.", "Salta abriendo las piernas mientras elevas los brazos; puedes hacerlo dando pasos laterales para reducir el impacto.", "Vuelve al centro con suavidad y repite a un ritmo cómodo. Aterriza sin bloquear las rodillas."]
+      },
+      "Sentadilla": {
+        movimiento: "piernas",
+        pasos: ["Coloca los pies aproximadamente al ancho de los hombros y apóyalos firmes. Mantén el pecho abierto y el abdomen activo.", "Lleva la cadera atrás y flexiona las rodillas siguiendo la dirección de los pies. Baja solo hasta donde conserves una postura estable.", "Empuja el suelo para volver arriba sin juntar las rodillas ni bloquearlas bruscamente. Empieza sin peso o con una silla como referencia."]
+      },
+      "Prensa de piernas": {
+        movimiento: "piernas",
+        pasos: ["Ajusta el respaldo y coloca los pies a una anchura cómoda sobre la plataforma. Desbloquéala siguiendo las instrucciones de la máquina.", "Baja la plataforma lentamente hasta una profundidad cómoda, manteniendo las rodillas alineadas con los pies y la espalda apoyada.", "Empuja con toda la planta del pie sin bloquear las rodillas. No bajes tanto que la pelvis se despegue del respaldo."]
+      },
+      "Zancadas": {
+        movimiento: "piernas",
+        pasos: ["Ponte de pie con los pies al ancho de las caderas y el tronco erguido. Puedes apoyarte en una pared para practicar el equilibrio.", "Da un paso controlado y flexiona ambas rodillas, manteniendo la rodilla delantera alineada con el pie.", "Empuja el suelo para regresar y alterna el lado. Acorta el paso o el recorrido si pierdes estabilidad."]
+      },
+      "Sentadilla búlgara": {
+        movimiento: "piernas",
+        pasos: ["Colócate delante de un banco bajo y apoya el empeine de un pie detrás. Separa los pies lo suficiente para mantener el equilibrio.", "Flexiona la pierna delantera y baja con el tronco estable, llevando la rodilla en la dirección del pie.", "Empuja con el pie delantero para subir. Comienza sin peso y usa un apoyo si hace falta; cambia de lado."]
+      },
+      "Peso muerto rumano": {
+        movimiento: "piernas",
+        pasos: ["Sujeta una barra o mancuernas delante de los muslos. Separa los pies al ancho de las caderas y flexiona ligeramente las rodillas.", "Lleva la cadera hacia atrás y baja el peso cerca de las piernas, manteniendo la espalda neutra y las rodillas casi en el mismo ángulo.", "Empuja la cadera hacia delante para volver a erguirte. Detén el descenso antes de redondear la espalda y empieza con poca carga."]
+      },
+      "Hip thrust": {
+        movimiento: "piernas",
+        pasos: ["Apoya la parte alta de la espalda en un banco estable y coloca los pies en el suelo al ancho de las caderas. Si usas peso, acolcha la zona de la pelvis.", "Empuja el suelo con los pies y eleva la cadera hasta alinear el tronco con los muslos, manteniendo las costillas controladas.", "Baja la cadera con control. Evita arquear la espalda al final y comienza con el peso corporal."]
+      },
+      "Puente de glúteos": {
+        movimiento: "piernas",
+        pasos: ["Túmbate boca arriba con las rodillas flexionadas, los pies apoyados y separados al ancho de las caderas.", "Activa el abdomen y empuja con los pies para elevar la cadera hasta formar una línea cómoda entre hombros, cadera y rodillas.", "Baja lentamente sin dejar caer la pelvis. No arquees la zona lumbar; empieza con el peso corporal."]
+      },
+      "Curl femoral en máquina": {
+        movimiento: "piernas",
+        pasos: ["Ajusta la máquina para que el eje coincida con la rodilla y el rodillo quede sobre la parte baja de las piernas. Sujétate a los agarres.", "Flexiona las rodillas acercando los talones hacia los glúteos sin levantar la cadera del apoyo.", "Vuelve despacio a la posición inicial sin dejar que las placas choquen. Elige una carga que puedas controlar."]
+      },
+      "Extensión de piernas en máquina": {
+        movimiento: "piernas",
+        pasos: ["Ajusta el asiento y el rodillo para que quede sobre la parte baja de las piernas, sin presionar el tobillo. Apoya la espalda.", "Extiende las rodillas de forma controlada hasta una posición cómoda, sin dar impulso ni bloquearlas bruscamente.", "Baja lentamente. Si sientes dolor en la rodilla, detente y consulta con un profesional."]
+      },
+      "Elevación de gemelos de pie": {
+        movimiento: "piernas",
+        pasos: ["Ponte de pie con los pies al ancho de las caderas, cerca de un apoyo para mantener el equilibrio. Mantén las rodillas suaves.", "Eleva los talones empujando con la parte delantera de los pies y haz una pausa breve arriba.", "Baja lentamente hasta apoyar los talones. Evita rebotar; puedes sujetar una mancuerna solo cuando domines el movimiento."]
+      },
+      "Step-up al cajón": {
+        movimiento: "piernas",
+        pasos: ["Elige un cajón bajo y estable, frente a él. Apoya todo un pie sobre la superficie y mantén el tronco erguido.", "Empuja con el pie que está arriba para subir, evitando impulsarte en exceso con la pierna de atrás.", "Baja con control y cambia de lado. Usa una altura que puedas subir y bajar con estabilidad."]
+      },
+      "Abducción de cadera en máquina": {
+        movimiento: "piernas",
+        pasos: ["Ajusta la máquina y siéntate con la espalda apoyada y las piernas colocadas contra las almohadillas.", "Separa las piernas de forma controlada hasta un rango cómodo, manteniendo la pelvis estable.", "Vuelve lentamente sin dejar que las placas choquen. Usa una carga moderada y no fuerces la apertura."]
+      }
+    };
+
+    function crearIlustracionEjercicio(movimiento, nombre) {
+      const trazo = (d, ancho = 16) =>
+        `<path d="${d}" fill="none" stroke="#202a3d" stroke-width="${ancho + 5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#f0c5a5" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const cabeza = (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="#f0c5a5" stroke="#202a3d" stroke-width="3"/><path d="M${x - 19} ${y - 3}q4-23 23-19 14 2 17 15l-7-3-7-7-10 8-12 4z" fill="#33384a" stroke="#202a3d" stroke-width="2"/>`;
+      const tronco = `<path d="M151 94q23-13 47 0l17 65-31 16-38-17z" fill="#f4f2e9" stroke="#202a3d" stroke-width="4"/><path d="M146 153l40 5 26 20-10 31-62-8-7-26z" fill="#17365e" stroke="#202a3d" stroke-width="4"/>`;
+      const piernaIzq = trazo("M151 190 Q135 209 128 232 L124 258", 13);
+      const piernaDer = trazo("M197 194 Q212 210 223 231 L235 253", 13);
+      const pies = `<path d="M124 258l-20 4q-5 5 1 8h24l7-7M235 253l15 9q7 8-1 9h-22l-5-7" fill="#f0c5a5" stroke="#202a3d" stroke-width="3" stroke-linejoin="round"/>`;
+      const barra = (y, x1 = 112, x2 = 246) =>
+        `<g class="equipo"><path d="M${x1} ${y}H${x2}" stroke="#303544" stroke-width="7" stroke-linecap="round"/><rect x="${x1 - 13}" y="${y - 18}" width="12" height="36" rx="3"/><rect x="${x2 + 1}" y="${y - 18}" width="12" height="36" rx="3"/><rect x="${x1 - 23}" y="${y - 13}" width="8" height="26" rx="2"/><rect x="${x2 + 13}" y="${y - 13}" width="8" height="26" rx="2"/></g>`;
+
+      function posePress(final) {
+        const altura = final ? 65 : 123;
+        const codo = final ? 104 : 118;
+        return `
+          <path class="banco" d="M93 169l137 0 12 13H89zM112 181l-7 54m104-54 8 54"/>
+          <path d="M74 164 Q96 145 121 150 L198 162 L187 181 106 174z" fill="#f4f2e9" stroke="#202a3d" stroke-width="4"/>
+          <path d="M173 158l35 4 22 17-11 24-47-5-8-22z" fill="#17365e" stroke="#202a3d" stroke-width="4"/>
+          ${trazo("M190 188 Q218 201 235 220 L270 222", 13)}
+          ${trazo("M224 197 Q238 218 250 235 L276 239", 13)}
+          <path d="M270 222l20 2q8 5 1 9h-25l-8-6M276 239l18 1q8 5 2 9h-24l-7-6" fill="#f0c5a5" stroke="#202a3d" stroke-width="3"/>
+          ${cabeza(66, 140)}
+          <path d="M80 132q26-13 42 5l43 19-8 22-53-13-34-18z" fill="#f4f2e9" stroke="#202a3d" stroke-width="4"/>
+          ${trazo(`M103 139 Q${codo} 132 ${codo + 8} ${altura + 18} L157 ${altura}`, 10)}
+          ${trazo(`M115 145 Q137 145 144 ${altura + 23} L177 ${altura + 9}`, 9)}
+          ${barra(altura)}
+          <path class="suelo" d="M35 249H325"/>
+        `;
+      }
+
+      function poseDePie(final, tipo) {
+        if (tipo === "core") {
+          return `
+            <path class="suelo" d="M34 224H326"/>
+            <path d="M64 194h137l8 13H64z" fill="#aeb1b5" stroke="#202a3d" stroke-width="3"/>
+            ${cabeza(final ? 84 : 69, final ? 161 : 181)}
+            <path d="${final ? "M101 163Q132 151 166 171l27 21-13 18-51-14-35-9z" : "M94 181Q129 168 164 180l37 16-9 16-51-5-42-10z"}" fill="#f4f2e9" stroke="#202a3d" stroke-width="4"/>
+            <path d="M169 190l31 3 6 26-44 0z" fill="#17365e" stroke="#202a3d" stroke-width="4"/>
+            ${trazo(final ? "M108 174L127 195L144 208" : "M108 190L126 205L143 216", 9)}
+            ${trazo(final ? "M174 209Q210 207 231 188L253 177" : "M174 209Q207 212 231 190L253 177", 12)}
+            ${trazo("M144 211L163 219", 8)}
+            <path d="M252 177l13-8q7 1 4 7l-12 9" fill="#f0c5a5" stroke="#202a3d" stroke-width="3"/>
+          `;
+        }
+
+        if (tipo === "plancha") {
+          const piernas = final
+            ? "M196 151Q226 153 252 146L285 145"
+            : "M196 151Q219 166 248 171L282 168";
+          return `
+            <path class="suelo" d="M34 224H326"/>
+            <path d="M73 198h118l9 12H73z" fill="#aeb1b5" stroke="#202a3d" stroke-width="3"/>
+            ${cabeza(85, 183)}
+            <path d="M103 177Q133 166 170 176l30 17-11 19-47-13-40 1z" fill="#f4f2e9" stroke="#202a3d" stroke-width="4"/>
+            <path d="M166 190l35 1 7 28-43 0z" fill="#17365e" stroke="#202a3d" stroke-width="4"/>
+            ${trazo("M115 184L104 207L89 218", 9)}
+            ${trazo(piernas, 13)}
+            ${trazo("M103 205L112 217", 8)}
+            ${trazo("M164 213L161 222", 8)}
+          `;
+        }
+
+        if (tipo === "carrera" || tipo === "salto") {
+          const brazos = final
+            ? ["M157 111L130 133L113 113", "M197 110L221 128L236 111"]
+            : ["M157 111L133 91L116 106", "M197 110L218 91L234 105"];
+          const piernas = final
+            ? ["M158 185L132 211L115 229", "M199 185L226 207L247 211"]
+            : ["M158 185L137 207L137 231", "M199 185L222 206L211 231"];
+          return `
+            <path class="suelo" d="M34 242H326"/>
+            ${cabeza(174, 69)}${tronco}
+            ${trazo(brazos[0], 10)}${trazo(brazos[1], 10)}
+            ${trazo(piernas[0], 13)}${trazo(piernas[1], 13)}
+            ${pies}
+          `;
+        }
+
+        const brazos = tipo === "giro"
+          ? (final ? ["M157 111L133 127L113 155", "M197 110L222 92L245 83"] : ["M157 111L133 93L113 82", "M197 110L222 127L245 155"])
+          : tipo === "elevacion"
+          ? (final ? ["M157 111L132 81L119 55", "M197 110L222 81L235 55"] : ["M157 111L128 132L117 156", "M197 110L224 132L235 156"])
+          : tipo === "tiron"
+            ? (final ? ["M157 111L133 128L158 144", "M197 110L221 127L199 144"] : ["M157 111L132 139L124 163", "M197 110L222 139L232 163"])
+            : (final ? ["M157 111L133 132L122 153", "M197 110L220 130L233 151"] : ["M157 111L132 133L122 153", "M197 110L220 132L233 154"]);
+        const piernas = tipo === "sentadilla" && final
+          ? ["M158 185L139 201L154 219L139 239", "M199 185L221 201L207 219L230 237"]
+          : ["M158 185L148 218L147 249", "M199 185L208 218L211 249"];
+        return `
+          <path class="suelo" d="M34 258H326"/>
+          ${cabeza}${tronco}
+          ${trazo(brazos[0], 10)}${trazo(brazos[1], 10)}
+          ${trazo(piernas[0], 13)}${trazo(piernas[1], 13)}
+          ${pies}
+          ${tipo === "bisagra" ? barra(final ? 212 : 237, 112, 246) : ""}
+        `;
+      }
+
+      const tipo = movimiento === "press" ? "press"
+        : ["tiron", "elevacion", "sentadilla", "bisagra"].includes(movimiento) ? movimiento
+        : ["plancha", "core"].includes(movimiento) ? "core"
+        : movimiento === "giro" ? "giro"
+        : "carrera";
+      const escena = (final) => tipo === "press"
+        ? posePress(final)
+        : poseDePie(final, tipo);
+
+      return `
+        <svg class="ilustracion-ejercicio" viewBox="0 0 760 300" role="img" aria-label="Ilustración de ${nombre}: posición inicial y posición final">
+          <defs>
+            <pattern id="rejilla-ilustracion" width="18" height="18" patternUnits="userSpaceOnUse">
+              <rect width="9" height="9" fill="#fff"/><rect x="9" y="9" width="9" height="9" fill="#e8e8e4"/>
+              <rect x="9" width="9" height="9" fill="#f2f2ef"/><rect y="9" width="9" height="9" fill="#f2f2ef"/>
+            </pattern>
+          </defs>
+          <rect x="6" y="6" width="366" height="286" rx="5" class="panel"/>
+          <rect x="388" y="6" width="366" height="286" rx="5" class="panel"/>
+          <rect x="6" y="6" width="366" height="286" rx="5" class="rejilla"/>
+          <rect x="388" y="6" width="366" height="286" rx="5" class="rejilla"/>
+          <g transform="translate(0 0)">${escena(false)}</g>
+          <g transform="translate(382 0)">${escena(true)}</g>
+          <text x="189" y="283" text-anchor="middle" class="etiqueta-fase">INICIO</text>
+          <text x="571" y="283" text-anchor="middle" class="etiqueta-fase">FINAL</text>
+        </svg>
+      `;
+    }
+
+    document.querySelectorAll(".lista-ejercicios li").forEach((elemento) => {
+      const nombre = elemento.textContent.trim();
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "ejercicio-enlace";
+      boton.textContent = nombre;
+      boton.setAttribute("aria-haspopup", "dialog");
+      elemento.replaceChildren(boton);
+    });
+
+    const dialogoDetalle = document.getElementById("detalle-ejercicio");
+    const tituloDetalle = document.getElementById("detalle-titulo");
+    const categoriaDetalle = document.getElementById("detalle-categoria");
+    const pasosDetalle = document.getElementById("detalle-pasos");
+    const ilustracionDetalle = document.getElementById("ilustracion-ejercicio");
+
+    document.querySelectorAll(".ejercicio-enlace").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        const nombre = boton.textContent;
+        const grupo = boton.closest(".grupo-ejercicios");
+        const detalle = detallesEjercicios[nombre];
+
+        tituloDetalle.textContent = nombre;
+        categoriaDetalle.textContent = grupo.querySelector("h3").textContent;
+        ilustracionDetalle.innerHTML = crearIlustracionEjercicio(detalle.movimiento, nombre);
+        pasosDetalle.replaceChildren();
+        detalle.pasos.forEach((paso) => {
+          const elementoPaso = document.createElement("li");
+          elementoPaso.textContent = paso;
+          pasosDetalle.append(elementoPaso);
+        });
+        dialogoDetalle.showModal();
+      });
+    });
+
+    dialogoDetalle.querySelector(".detalle-cerrar").addEventListener("click", () => dialogoDetalle.close());
+
+    const botonesFiltro = document.querySelectorAll("[data-filtro]");
+    const tarjetasEjercicio = document.querySelectorAll(".grupo-ejercicios");
+
+    botonesFiltro.forEach((boton) => {
+      boton.addEventListener("click", () => {
+        const filtro = boton.dataset.filtro;
+        botonesFiltro.forEach((opcion) => {
+          opcion.setAttribute("aria-pressed", String(opcion === boton));
+        });
+        tarjetasEjercicio.forEach((tarjeta) => {
+          tarjeta.hidden = filtro !== "todos" && tarjeta.dataset.categoria !== filtro;
+        });
+      });
+    });
+
+    const dialogoCuenta = document.getElementById("cuenta-dialogo");
+    const formularioCuenta = dialogoCuenta.querySelector("form");
+    const campoNombre = document.getElementById("campo-nombre");
+    const tituloCuenta = document.getElementById("cuenta-titulo");
+    const botonEnviarCuenta = formularioCuenta.querySelector('[type="submit"]');
+    const avisoCuenta = dialogoCuenta.querySelector(".cuenta-aviso");
+
+    document.querySelectorAll("[data-cuenta-vista]").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        const esRegistro = boton.dataset.cuentaVista === "registro";
+        tituloCuenta.textContent = esRegistro ? "Crear cuenta" : "Iniciar sesión";
+        botonEnviarCuenta.textContent = tituloCuenta.textContent;
+        campoNombre.hidden = !esRegistro;
+        campoNombre.querySelector("input").required = esRegistro;
+        formularioCuenta.querySelector('[name="password"]').autocomplete =
+          esRegistro ? "new-password" : "current-password";
+        formularioCuenta.reset();
+        avisoCuenta.textContent = "Demostración: el formulario aún no está conectado a un sistema de cuentas.";
+        dialogoCuenta.showModal();
+      });
+    });
+
+    dialogoCuenta.querySelector(".cuenta-cerrar").addEventListener("click", () => dialogoCuenta.close());
+    formularioCuenta.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      avisoCuenta.textContent = "No se ha enviado: esta página todavía no tiene un sistema de cuentas conectado.";
+    });
+  </script>
+
+  <script src="fotosEercicio.js"></script>
+</body>
+</html>
