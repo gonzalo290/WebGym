@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Contacta con Fitness Sport para resolver tus dudas sobre entrenamientos y servicios.">
+	<title>Contacto | Fitness Sport</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--negro: #000;
+			--carbon: #161616;
+			--amarillo: #ffd60a;
+			--amarillo-claro: #ffe666;
+			--hueso: #f5f5f0;
+			--gris: #a3a3a3;
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			display: flex;
+			min-height: 100vh;
+			flex-direction: column;
+			margin: 0;
+			background:
+				radial-gradient(900px 520px at 88% -4%, rgba(255, 214, 10, .2), transparent 62%),
+				radial-gradient(700px 520px at -8% 55%, rgba(255, 214, 10, .09), transparent 62%),
+				repeating-linear-gradient(135deg, rgba(255, 214, 10, .045) 0 2px, transparent 2px 26px),
+				var(--negro);
+			color: var(--hueso);
+			font: 18px "Barlow", Arial, sans-serif;
+		}
+
+		a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+			outline: 3px solid var(--hueso);
+			outline-offset: 3px;
+		}
+
+		header {
+			position: relative;
+			padding: 56px 20px 34px;
+			text-align: center;
+		}
+
+		.cuenta-controles {
+			position: absolute;
+			top: 16px;
+			right: 20px;
+			display: flex;
+			gap: 10px;
+		}
+
+		.cuenta-controles button {
+			padding: 9px 14px;
+			border: 1px solid var(--amarillo);
+			background: transparent;
+			color: var(--hueso);
+			font: 600 16px "Barlow", Arial, sans-serif;
+			cursor: pointer;
+		}
+
+		.cuenta-controles button:last-child { background: var(--amarillo); color: var(--negro); }
+		.cuenta-controles button:hover { background: var(--amarillo-claro); color: var(--negro); }
+
+		header h1 {
+			position: relative;
+			isolation: isolate;
+			display: inline-block;
+			margin: 0;
+			color: var(--amarillo);
+			font: 400 clamp(56px, 14vw, 150px)/.95 "Anton", Impact, sans-serif;
+			letter-spacing: .01em;
+		}
+
+		header h1::before {
+			position: absolute;
+			z-index: -1;
+			top: clamp(5px, .9vw, 12px);
+			left: clamp(5px, .9vw, 12px);
+			color: transparent;
+			content: attr(data-texto);
+			opacity: .55;
+			-webkit-text-stroke: 2px var(--amarillo);
+		}
+
+		header p { margin: 20px auto 0; color: var(--gris); font-size: clamp(18px, 2.4vw, 22px); }
+
+		.ventanas {
+			position: sticky;
+			z-index: 10;
+			top: 0;
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 0 clamp(14px, 4vw, 56px);
+			padding: 0 12px;
+			border-top: 1px solid #262626;
+			border-bottom: 3px solid var(--amarillo);
+			background: rgba(0, 0, 0, .92);
+			backdrop-filter: blur(8px);
+		}
+
+		.ventanas a {
+			position: relative;
+			padding: 16px 4px;
+			color: var(--hueso);
+			font: 700 24px "Barlow Condensed", "Arial Narrow", sans-serif;
+			letter-spacing: .04em;
+			text-decoration: none;
+			transition: color .2s ease;
+		}
+
+		.ventanas a::after {
+			position: absolute;
+			right: 4px;
+			bottom: 9px;
+			left: 4px;
+			height: 3px;
+			background: var(--amarillo);
+			content: "";
+			transform: scaleX(0);
+			transform-origin: left;
+			transition: transform .25s ease;
+		}
+
+		.ventanas a:hover, .ventanas a:focus-visible, .ventanas a[aria-current="page"] { color: var(--amarillo); }
+		.ventanas a:hover::after, .ventanas a:focus-visible::after, .ventanas a[aria-current="page"]::after { transform: scaleX(1); }
+		main { flex: 1; }
+
+		.contacto {
+			display: grid;
+			grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+			gap: 32px;
+			width: 100%;
+			max-width: 1280px;
+			margin: 0 auto;
+			padding: 48px clamp(16px, 4vw, 60px) 68px;
+		}
+
+		.contacto-info {
+			display: flex;
+			min-height: 100%;
+			flex-direction: column;
+			align-items: flex-start;
+			padding: clamp(24px, 4vw, 44px);
+			background:
+				linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, .28)),
+				url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1100&q=80") center / cover;
+			box-shadow: 8px 8px 0 var(--amarillo);
+		}
+
+		.etiqueta {
+			margin: 0 0 14px;
+			color: var(--amarillo);
+			font: 700 16px "Barlow Condensed", sans-serif;
+			letter-spacing: .1em;
+			text-transform: uppercase;
+		}
+
+		.contacto-info h2, .formulario-cabecera h2 {
+			margin: 0 0 14px;
+			font: 400 clamp(34px, 5vw, 56px)/1.02 "Anton", Impact, sans-serif;
+		}
+
+		.contacto-info > p:not(.etiqueta) { max-width: 42ch; margin: 0 0 28px; color: #deded8; line-height: 1.5; }
+
+		.correo {
+			display: inline-flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin-top: auto;
+			color: var(--amarillo);
+			font: 700 clamp(19px, 2.5vw, 24px) "Barlow Condensed", sans-serif;
+			text-decoration-color: var(--amarillo);
+			text-underline-offset: 5px;
+			overflow-wrap: anywhere;
+		}
+
+		.formulario-panel {
+			padding: clamp(24px, 4vw, 44px);
+			border: 1px solid #363636;
+			background: rgba(22, 22, 22, .94);
+		}
+
+		.formulario-cabecera { margin-bottom: 28px; }
+		.formulario-cabecera h2 { margin-bottom: 8px; font-size: clamp(30px, 4vw, 44px); }
+		.formulario-cabecera p { margin: 0; color: var(--gris); }
+
+		form { display: grid; gap: 18px; }
+		.campo { display: grid; gap: 8px; min-width: 0; }
+		.campo label { color: var(--amarillo); font: 700 18px "Barlow Condensed", sans-serif; }
+
+		.campo input, .campo select, .campo textarea {
+			width: 100%;
+			min-height: 48px;
+			padding: 12px 14px;
+			border: 1px solid #555;
+			border-radius: 0;
+			background: #080808;
+			color: var(--hueso);
+			font: 16px "Barlow", sans-serif;
+		}
+
+		.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--amarillo); }
+		.campo textarea { min-height: 150px; resize: vertical; }
+		.campo select:invalid { color: var(--gris); }
+
+		.boton-enviar {
+			justify-self: start;
+			min-height: 48px;
+			padding: 12px 22px;
+			border: 0;
+			background: var(--amarillo);
+			color: var(--negro);
+			font: 700 18px "Barlow Condensed", sans-serif;
+			cursor: pointer;
+			transition: background .2s ease, transform .2s ease;
+		}
+
+		.boton-enviar:hover { transform: translateY(-2px); background: var(--amarillo-claro); }
+		.aviso-envio { margin: 0; color: var(--gris); font-size: 14px; line-height: 1.45; }
+		.cuenta-dialogo { width: min(460px, calc(100% - 32px)); padding: 28px; border: 1px solid var(--amarillo); background: var(--carbon); color: var(--hueso); box-shadow: 8px 8px 0 var(--amarillo); }
+		.cuenta-dialogo::backdrop { background: rgba(0, 0, 0, .82); backdrop-filter: blur(4px); }
+		.dialogo-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+		.dialogo-cabecera h2 { margin: 0; color: var(--amarillo); font: 700 27px "Barlow Condensed", sans-serif; }
+		.cuenta-cerrar { flex: 0 0 auto; width: 42px; height: 42px; border: 1px solid var(--amarillo); background: transparent; color: var(--hueso); font-size: 28px; line-height: 1; cursor: pointer; }
+		.cuenta-cerrar:hover { background: var(--amarillo); color: var(--negro); }
+		.cuenta-formulario { display: grid; gap: 14px; }
+		.cuenta-formulario label { display: grid; gap: 6px; font-size: 16px; }
+		.cuenta-formulario input { width: 100%; padding: 11px; border: 1px solid var(--gris); background: var(--negro); color: var(--hueso); font: inherit; }
+		.cuenta-formulario [type="submit"] { padding: 12px; border: 0; background: var(--amarillo); color: var(--negro); font-weight: 700; cursor: pointer; }
+		.cuenta-aviso { margin: 18px 0 0; color: var(--gris); font-size: 14px; line-height: 1.4; }
+
+		footer {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 6px 36px;
+			padding: 24px 20px;
+			background: var(--amarillo);
+			color: var(--negro);
+			font: 700 20px "Barlow Condensed", "Arial Narrow", sans-serif;
+			letter-spacing: .03em;
+		}
+
+		footer p { margin: 0; }
+
+		@media (max-width: 760px) {
+			.contacto { grid-template-columns: 1fr; gap: 28px; }
+			.contacto-info { min-height: 340px; }
+		}
+
+		@media (max-width: 600px) {
+			header { padding: 40px 16px 26px; }
+			.cuenta-controles { position: static; justify-content: center; margin-bottom: 18px; }
+			.ventanas a { padding: 13px 3px; font-size: 21px; }
+			.contacto { padding: 32px 14px 48px; }
+			.contacto-info, .formulario-panel { padding: 24px 20px; }
+			.contacto-info { min-height: 310px; }
+			.boton-enviar { width: 100%; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+		}
+	</style>
+</head>
+<body>
+
+    
+	<header>
+		<div class="cuenta-controles" aria-label="Acceso a la cuenta">
+			<button type="button" data-cuenta-vista="registro">Crear cuenta</button>
+			<button type="button" data-cuenta-vista="inicio">Iniciar sesión</button>
+		</div>
+		<h1 data-texto="Contacto">Contacto</h1>
+		<p>Estamos aquí para ayudarte a dar el siguiente paso</p>
+	</header>
+
+	<dialog class="cuenta-dialogo" id="cuenta-dialogo" aria-labelledby="cuenta-titulo">
+		<div class="dialogo-cabecera">
+			<h2 id="cuenta-titulo"></h2>
+			<button class="cuenta-cerrar" type="button" aria-label="Cerrar ventana">&times;</button>
+		</div>
+		<form class="cuenta-formulario">
+			<label id="campo-nombre" hidden>Nombre<input name="nombre" autocomplete="name"></label>
+			<label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+			<label>Contraseña<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+			<button type="submit"></button>
+		</form>
+		<p class="cuenta-aviso" aria-live="polite">Demostración: este formulario aún no está conectado a ningún sistema de cuentas.</p>
+	</dialog>
+
+	<nav class="ventanas" aria-label="Navegación principal">
+		<a href="fitnessSport.html">Inicio</a>
+		<a href="ejercicios.html">Ejercicios</a>
+		<a href="rutinas.html">Rutinas</a>
+		<a href="alimentacion.html">Alimentación</a>
+		<a href="contacto.html" aria-current="page">Contacto</a>
+	</nav>
+
+	<main>
+		<section class="contacto" aria-label="Información y formulario de contacto">
+			<div class="contacto-info">
+				<p class="etiqueta">Fitness Sport</p>
+				<h2>Hablemos de tus objetivos.</h2>
+				<p>Cuéntanos qué necesitas: resolver una duda, conocer nuestros servicios o encontrar el plan adecuado para ti.</p>
+				<a class="correo" href="mailto:gonzalorm20023@gmail.com">gonzalorm20023@gmail.com</a>
+			</div>
+
+			<div class="formulario-panel">
+				<div class="formulario-cabecera">
+					<p class="etiqueta">Escríbenos</p>
+					<h2>Envíanos un mensaje</h2>
+					<p>Completa el formulario y te responderemos en el correo que indiques.</p>
+				</div>
+				<form id="formulario-contacto" action="https://formsubmit.co/gonzalorm20023@gmail.com" method="POST">
+					<input type="hidden" name="_subject" value="Nueva consulta de Fitness Sport">
+					<input type="hidden" name="_template" value="table">
+					<div class="campo">
+						<label for="nombre">Nombre</label>
+						<input id="nombre" name="nombre" type="text" autocomplete="name" required>
+					</div>
+					<div class="campo">
+						<label for="correo-electronico">Correo electrónico</label>
+						<input id="correo-electronico" name="correo" type="email" autocomplete="email" required>
+					</div>
+					<div class="campo">
+						<label for="tema">Motivo de contacto</label>
+						<select id="tema" name="tema" required>
+							<option value="" disabled selected>Selecciona un tema</option>
+							<option>Entrenamientos y rutinas</option>
+							<option>Alimentación</option>
+							<option>Servicios y horarios</option>
+							<option>Otra consulta</option>
+						</select>
+					</div>
+					<div class="campo">
+						<label for="mensaje">Mensaje</label>
+						<textarea id="mensaje" name="mensaje" rows="5" required></textarea>
+					</div>
+					<button class="boton-enviar" type="submit">Enviar mensaje</button>
+					<p class="aviso-envio" id="aviso-envio" role="status">Al enviar, permanecerás aquí y los campos se limpiarán cuando el envío se confirme.</p>
+				</form>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<p>© 2026 Fitness Sport</p>
+		<p>Entrena, come bien y descansa.</p>
+	</footer>
+	<script>
+		const cuentaDialogo = document.getElementById("cuenta-dialogo");
+		const formularioCuenta = cuentaDialogo.querySelector("form");
+		const campoNombre = document.getElementById("campo-nombre");
+		const tituloCuenta = document.getElementById("cuenta-titulo");
+		const botonEnviarCuenta = formularioCuenta.querySelector('[type="submit"]');
+		const avisoCuenta = cuentaDialogo.querySelector(".cuenta-aviso");
+
+		document.querySelectorAll("[data-cuenta-vista]").forEach((boton) => {
+			boton.addEventListener("click", () => {
+				const esRegistro = boton.dataset.cuentaVista === "registro";
+				tituloCuenta.textContent = esRegistro ? "Crear cuenta" : "Iniciar sesión";
+				botonEnviarCuenta.textContent = tituloCuenta.textContent;
+				campoNombre.hidden = !esRegistro;
+				campoNombre.querySelector("input").required = esRegistro;
+				formularioCuenta.querySelector('[name="password"]').autocomplete =
+					esRegistro ? "new-password" : "current-password";
+				formularioCuenta.reset();
+				avisoCuenta.textContent = "Demostración: este formulario aún no está conectado a ningún sistema de cuentas.";
+				cuentaDialogo.showModal();
+			});
+		});
+
+		cuentaDialogo.querySelector(".cuenta-cerrar").addEventListener("click", () => cuentaDialogo.close());
+		cuentaDialogo.addEventListener("click", (evento) => {
+			if (evento.target === cuentaDialogo) cuentaDialogo.close();
+		});
+		formularioCuenta.addEventListener("submit", (evento) => {
+			evento.preventDefault();
+			avisoCuenta.textContent = "No se ha enviado: todavía no hay un sistema de cuentas conectado.";
+		});
+
+		const formulario = document.querySelector("#formulario-contacto");
+		const botonEnviar = formulario.querySelector("[type=\"submit\"]");
+		const avisoEnvio = document.querySelector("#aviso-envio");
+
+		formulario.addEventListener("submit", async (evento) => {
+			evento.preventDefault();
+			botonEnviar.disabled = true;
+			botonEnviar.textContent = "Enviando...";
+			avisoEnvio.textContent = "Enviando tu mensaje...";
+
+			try {
+				const respuesta = await fetch(formulario.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						"Accept": "application/json"
+					},
+					body: JSON.stringify(Object.fromEntries(new FormData(formulario)))
+				});
+				const resultado = await respuesta.json();
+
+				if (!respuesta.ok || (resultado.success !== true && resultado.success !== "true")) {
+					throw new Error("El servicio no confirmó el envío.");
+				}
+
+				formulario.reset();
+				avisoEnvio.textContent = "Mensaje enviado correctamente. Gracias por contactarnos.";
+			} catch (error) {
+				avisoEnvio.textContent = "No se pudo enviar el mensaje. Revisa tu conexión e inténtalo de nuevo.";
+			} finally {
+				botonEnviar.disabled = false;
+				botonEnviar.textContent = "Enviar mensaje";
+			}
+		});
+	</script>
+
+</body>
+</html>

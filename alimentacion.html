@@ -41,7 +41,17 @@
 
     header { position: relative; padding: 56px 20px 34px; text-align: center; }
     .cuenta-controles { position: absolute; top: 16px; right: 20px; display: flex; gap: 10px; }
-    .cuenta-controles button, .filtros button, .boton-secundario {
+    .cuenta-controles button {
+      padding: 9px 14px;
+      border: 1px solid var(--amarillo);
+      background: transparent;
+      color: var(--hueso);
+      font: 600 16px "Barlow", Arial, sans-serif;
+      cursor: pointer;
+    }
+    .cuenta-controles button:last-child { background: var(--amarillo); color: var(--negro); }
+    .cuenta-controles button:hover { background: var(--amarillo-claro); color: var(--negro); }
+    .filtros button, .boton-secundario {
       padding: 9px 14px;
       border: 1px solid var(--amarillo);
       background: transparent;
@@ -50,8 +60,7 @@
       cursor: pointer;
       transition: color .2s, background .2s, transform .2s;
     }
-    .cuenta-controles button:last-child { background: var(--amarillo); color: var(--negro); }
-    .cuenta-controles button:hover, .filtros button:hover, .filtros button[aria-pressed="true"], .boton-secundario:hover {
+    .filtros button:hover, .filtros button[aria-pressed="true"], .boton-secundario:hover {
       background: var(--amarillo-claro);
       color: var(--negro);
     }
