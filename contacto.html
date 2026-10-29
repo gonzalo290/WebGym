@@ -26,11 +26,11 @@
 			min-height: 100vh;
 			flex-direction: column;
 			margin: 0;
-			background:
-				radial-gradient(900px 520px at 88% -4%, rgba(255, 214, 10, .2), transparent 62%),
-				radial-gradient(700px 520px at -8% 55%, rgba(255, 214, 10, .09), transparent 62%),
-				repeating-linear-gradient(135deg, rgba(255, 214, 10, .045) 0 2px, transparent 2px 26px),
-				var(--negro);
+			background:url("img/fondo.jpg");
+			background-size: cover;
+			background-position: center;
+			background-repeat: no-repeat;
+			background-attachment: fixed;
 			color: var(--hueso);
 			font: 18px "Barlow", Arial, sans-serif;
 		}
@@ -87,7 +87,7 @@
 			-webkit-text-stroke: 2px var(--amarillo);
 		}
 
-		header p { margin: 20px auto 0; color: var(--gris); font-size: clamp(18px, 2.4vw, 22px); }
+		header p { margin: 20px auto 0; color: var(--hueso); font-size: clamp(18px, 2.4vw, 22px); }
 
 		.ventanas {
 			position: sticky;

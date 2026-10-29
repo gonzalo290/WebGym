@@ -26,11 +26,11 @@
       min-height: 100vh;
       flex-direction: column;
       margin: 0;
-      background:
-        radial-gradient(900px 520px at 88% -4%, rgba(255, 214, 10, .2), transparent 62%),
-        radial-gradient(700px 520px at -8% 55%, rgba(255, 214, 10, .09), transparent 62%),
-        repeating-linear-gradient(135deg, rgba(255, 214, 10, .045) 0 2px, transparent 2px 26px),
-        var(--negro);
+      background:url("img/fondo.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       color: var(--hueso);
       font: 18px "Barlow", Arial, sans-serif;
     }
@@ -87,7 +87,7 @@
       -webkit-text-stroke: 2px var(--amarillo);
     }
 
-    header p { margin: 20px auto 0; color: var(--gris); font-size: clamp(18px, 2.4vw, 22px); }
+    header p { margin: 20px auto 0; color: var(--hueso); font-size: clamp(18px, 2.4vw, 22px); }
 
     .ventanas {
       position: sticky;
@@ -143,7 +143,7 @@
       font: 400 clamp(34px, 5.5vw, 60px)/1.05 "Anton", Impact, sans-serif;
     }
 
-    .intro p, .catalogo-intro { max-width: 65ch; margin: 0; color: var(--gris); }
+    .intro p, .catalogo-intro { max-width: 65ch; margin: 0; color: var(--hueso); }
 
     .filtros { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 30px; }
 
@@ -417,16 +417,7 @@
     <section class="catalogo" aria-labelledby="titulo-catalogo">
       <h2 id="titulo-catalogo">Catálogo de ejercicios</h2>
       <p class="catalogo-intro">Explora los ejercicios por grupo muscular o tipo de entrenamiento y encuentra nuevas ideas para tu sesión.</p>
-      <div class="filtros" role="group" aria-label="Filtrar ejercicios">
-        <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
-        <button type="button" data-filtro="pecho" aria-pressed="false">Pecho</button>
-        <button type="button" data-filtro="espalda" aria-pressed="false">Espalda</button>
-        <button type="button" data-filtro="hombros" aria-pressed="false">Hombros</button>
-        <button type="button" data-filtro="piernas" aria-pressed="false">Piernas</button>
-        <button type="button" data-filtro="core" aria-pressed="false">Core</button>
-        <button type="button" data-filtro="cardio" aria-pressed="false">Cardio</button>
-      </div>
-
+      <p> </p>
       <div class="ejercicios-grid" aria-live="polite">
         <article class="grupo-ejercicios" data-categoria="pecho">
           <div class="grupo-contenido">
